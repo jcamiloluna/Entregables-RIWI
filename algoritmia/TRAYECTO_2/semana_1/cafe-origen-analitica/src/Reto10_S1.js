@@ -11,7 +11,6 @@ const {
     primerClienteUnico,
 } = require("./analitica.js");
 
-// 1. Comprobar combos de regalo
 console.log("\n=== COMBOS DE REGALO ===");
 
 const combo87 = comboRegaloMap(catalogo, 87000);
@@ -39,7 +38,6 @@ assert.equal(comboRegaloMap(catalogo, 50000), null);
 assert.equal(comboRegalo(catalogo, 50000), null);
 console.log("50.000: sin combinación OK");
 
-// 2. Comprobar producto estrella
 console.log("\n=== PRODUCTO ESTRELLA ===");
 
 const estrellas = productoEstrellaPorCiudad(ventas);
@@ -56,7 +54,6 @@ assert.deepEqual(estrellas, {
 
 console.log("Productos estrella: OK");
 
-// 3. Comprobar primer cliente único
 console.log("\n=== PRIMER CLIENTE ÚNICO ===");
 
 const cliente = primerClienteUnico(ventas);

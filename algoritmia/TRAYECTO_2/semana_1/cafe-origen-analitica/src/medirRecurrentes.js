@@ -30,7 +30,6 @@ for (const n of tamanos) {
         ventas: n,
     };
 
-    // Versión original: solo hasta 10.000 ventas
     if (n <= 10000) {
         const original = medirTiempo(clientesRecurrentes, ventas);
         resultado.originalMs = original.tiempoMs;
@@ -38,11 +37,9 @@ for (const n of tamanos) {
         resultado.originalMs = "No medida";
     }
 
-    // Versión Set
     const set = medirTiempo(clientesRecurrentesSet, ventas);
     resultado.setMs = set.tiempoMs;
 
-    // Versión Map
     const map = medirTiempo(comprasPorCliente, ventas);
     resultado.mapMs = map.tiempoMs;
 

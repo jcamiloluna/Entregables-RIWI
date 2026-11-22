@@ -34,7 +34,6 @@ const resultados = [];
 
 for (const cantidad of tamanos) {
     for (const version of versiones) {
-        // Calentamientos
         ejecutarMedicion(version.archivo, cantidad);
         ejecutarMedicion(version.archivo, cantidad);
 

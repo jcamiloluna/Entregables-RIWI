@@ -13,7 +13,6 @@ function generarVentas(n) {
         throw new Error("n debe ser un número entero igual o mayor que 0");
     }
 
-    // Redondeo hacia arriba para que la n pequeño tambien tenga al menos un cliente
     const cantidadClientes = Math.max(1, Math.ceil(n / 3));
     const ventas = [];
 

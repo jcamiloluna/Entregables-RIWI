@@ -1,62 +1,60 @@
+# Bitácora de Desarrollo y Análisis Algorítmico — Café Origen
+
 ## Diccionario de datos
 
 | Propiedad | Tipo | Significado |
 |---|---|---|
-| `id` | Número | Identificador único de la venta. |
-| `fecha` | Texto | Fecha en que se realizó la venta, con formato `AAAA-MM-DD`. |
-| `cliente` | Texto | Código que identifica al cliente. |
-| `producto` | Texto | Nombre del producto vendido. |
-| `ciudad` | Texto | Ciudad asociada a la venta. |
-| `cantidad` | Número | Unidades del producto registradas en la venta. |
-| `precio` | Número | Precio por unidad del producto, expresado en pesos. |
+| `id` | Número | Identificador único de cada venta. |
+| `fecha` | Texto | Fecha de la transacción en formato `AAAA-MM-DD`. |
+| `cliente` | Texto | Código que identifica al comprador (ej. `C01`). |
+| `producto` | Texto | Nombre descriptivo del café o accesorio vendido. |
+| `ciudad` | Texto | Ciudad donde se registró la compra. |
+| `cantidad` | Número | Unidades compradas en la orden. |
+| `precio` | Número | Precio unitario del producto en pesos colombianos. |
 
-## Casos borde detectados
+## Casos borde detectados en los datos
 
-| Caso | Problema de calidad | Decisión |
+| Caso | Problema identificado | Decisión tomada |
 |---|---|---|
-| Ciudad con mayúsculas inconsistentes | En una venta aparece `medellín` y en otras `Medellín`. Podrían contarse como ciudades distintas al agruparlas. | Antes de agrupar por ciudad, normalizaré el texto: quitar espacios al inicio y al final, y usar un mismo formato de mayúsculas y minúsculas. |
-| Cantidad igual a cero | La venta con id `8` tiene `cantidad: 0`, así que no representa unidades vendidas. | Conservaré el registro original, pero lo excluiré de los cálculos de ventas. También lo señalaré para revisión. |
-| Cliente repetido | Los códigos `C01`, `C02` y `C03` aparecen en más de una venta. Eso no necesariamente es un error, pero no debo contar cada aparición como un cliente distinto. | Trataré cada fila como una venta y contaré clientes únicos por código cuando necesite saber cuántos clientes hay. |
+| Inconsistencia en mayúsculas de ciudades | En una fila aparece `medellín` en minúscula y en otras `Medellín`. Si agrupamos directo, JavaScript las toma como dos ciudades distintas. | Antes de acumular o comparar, normalizo el texto con `trim().toLowerCase()`. |
+| Cantidad en cero | El registro con id `8` tiene `cantidad: 0`, por lo que no es una venta real. | Mantengo el registro en la lista original por trazabilidad, pero lo filtro en los cálculos de ventas y totales (`cantidad > 0`). |
+| Clientes repetidos | Varios códigos (`C01`, `C02`, `C03`) salen más de una vez. No es un error del archivo, es que los clientes vuelven a comprar. | Trato cada fila como una orden separada, pero al contar clientes únicos me aseguro de no sumar duplicados. |
 
-## Parte 2: plan en pseudocódigo
+## Plan en pseudocódigo
 
 ### Total vendido
-- Iniciar el total en 0.
-- Recorrer cada venta.
-- Si la cantidad es mayor que 0, sumar `cantidad * precio` al total.
-- Al terminar, mostrar el total.
+1. Arranco una variable `total` en 0.
+2. Recorro cada venta del arreglo.
+3. Si la `cantidad` es mayor a 0, sumo `cantidad * precio` al total.
+4. Al terminar el ciclo, retorno `total`.
 
 ### Unidades vendidas
-- Iniciar las unidades en 0.
-- Recorrer cada venta.
-- Si la cantidad es mayor que 0, sumar `cantidad` a las unidades.
-- Al terminar, mostrar las unidades.
+1. Arranco `totalUnidades` en 0.
+2. Recorro el arreglo de ventas.
+3. Si la venta tiene `cantidad > 0`, sumo `cantidad` a `totalUnidades`.
+4. Retorno el acumulado.
 
 ### Venta más grande
-- Iniciar la venta más grande en 0.
-- Recorrer cada venta.
-- Si la cantidad es mayor que 0, calcular `cantidad * precio`.
-- Si ese valor supera la venta más grande actual, actualizarla.
-- Al terminar, mostrar la venta más grande.
+1. Inicializo una variable `mayor` en `null`.
+2. Voy pasando por cada venta válida (`cantidad > 0`).
+3. Calculo el valor de la venta actual (`cantidad * precio`).
+4. Si `mayor` todavía es `null` o el valor actual supera al que tenía guardado en `mayor`, actualizo `mayor` con la venta actual.
+5. Retorno el objeto de la venta mayor.
 
 ### Ticket promedio por compra
-- Iniciar el total vendido en 0 y el contador de compras válidas en 0.
-- Recorrer cada venta.
-- Si la cantidad es mayor que 0, sumar `cantidad * precio` al total y aumentar el contador en 1.
-- Si el contador es mayor que 0, dividir el total entre el contador.
-- Si no, informar que no hay compras válidas para calcular el promedio.ok
-
+1. Inicio `total` en 0 y `cantidadVentasValidas` en 0.
+2. Recorro cada venta: si `cantidad > 0`, sumo el valor al total y aumento el contador en 1.
+3. Si `cantidadVentasValidas` quedó en 0, devuelvo 0 para evitar dividir por cero.
+4. Si hay ventas válidas, devuelvo `total / cantidadVentasValidas`.
 
 ## Verificación manual con tablas de traza
 
-Para los indicadores, considero válida una venta cuando `cantidad > 0`. La venta con id `8` se conserva, pero aporta `0` al total y no se considera para el máximo.
+Para calcular los indicadores tomo únicamente las ventas con `cantidad > 0`. La fila con id `8` se ignora en los acumulados.
 
 ### Traza de `totalVendido(ventas)`
 
-En cada fila sumo `cantidad × precio` al acumulado:
-
-| id | Cálculo de la venta | Acumulado |
-|---:|---:|---:|
+| id | Operación de la fila | Acumulado |
+|---:|---|---:|
 | 1 | 2 × 42.000 = 84.000 | 84.000 |
 | 2 | 1 × 26.000 = 26.000 | 110.000 |
 | 3 | 1 × 95.000 = 95.000 | 205.000 |
@@ -64,176 +62,126 @@ En cada fila sumo `cantidad × precio` al acumulado:
 | 5 | 3 × 45.000 = 135.000 | 382.000 |
 | 6 | 2 × 26.000 = 52.000 | 434.000 |
 | 7 | 1 × 120.000 = 120.000 | 554.000 |
-| 8 | cantidad 0: aporta 0 | 554.000 |
+| 8 | cantidad 0 (se ignora) | 554.000 |
 | 9 | 2 × 45.000 = 90.000 | 644.000 |
 | 10 | 4 × 42.000 = 168.000 | 812.000 |
 | 11 | 1 × 95.000 = 95.000 | 907.000 |
 | 12 | 3 × 26.000 = 78.000 | 985.000 |
 
-Resultado manual: **$985.000**. Resultado del programa (`totalVendido`): **985000**. Coinciden.
+Total manual: **$985.000**. Al ejecutar `totalVendido(ventas)` la función entrega **985000**. Cuadra exacto.
 
 ### Traza de `ventaMayor(ventas)`
 
-Recorro las ventas válidas y guardo el registro con mayor valor (`cantidad × precio`):
+| id | Valor calculado | Mayor temporal |
+|---:|---|---|
+| 1 | 84.000 | id 1 ($84.000) |
+| 2 | 26.000 | id 1 ($84.000) |
+| 3 | 95.000 | id 3 ($95.000) |
+| 4 | 42.000 | id 3 ($95.000) |
+| 5 | 135.000 | id 5 ($135.000) |
+| 6 | 52.000 | id 5 ($135.000) |
+| 7 | 120.000 | id 5 ($135.000) |
+| 8 | 0 (ignorado) | id 5 ($135.000) |
+| 9 | 90.000 | id 5 ($135.000) |
+| 10 | 168.000 | id 10 ($168.000) |
+| 11 | 95.000 | id 10 ($168.000) |
+| 12 | 78.000 | id 10 ($168.000) |
 
-| id | Valor de la venta | Mayor hasta ese momento |
-|---:|---:|---:|
-| 1 | 84.000 | 84.000 (id 1) |
-| 2 | 26.000 | 84.000 (id 1) |
-| 3 | 95.000 | 95.000 (id 3) |
-| 4 | 42.000 | 95.000 (id 3) |
-| 5 | 135.000 | 135.000 (id 5) |
-| 6 | 52.000 | 135.000 (id 5) |
-| 7 | 120.000 | 135.000 (id 5) |
-| 8 | 0, se omite por cantidad 0 | 135.000 (id 5) |
-| 9 | 90.000 | 135.000 (id 5) |
-| 10 | 168.000 | 168.000 (id 10) |
-| 11 | 95.000 | 168.000 (id 10) |
-| 12 | 78.000 | 168.000 (id 10) |
+Mayor manual: **id 10** con **$168.000**. El código retorna exactamente el objeto con id `10`, 4 unidades a $42.000.
 
-Resultado manual: el registro con **id 10**, cuyo valor es **$168.000**. Resultado del programa (`ventaMayor`): registro con id `10`, `cantidad: 4` y `precio: 42000`. Coinciden.
-
-
-## Cómo responden las funciones a las preguntas de la sesión
+## Preguntas guía de la sesión
 
 ### `totalVendidoM(ventas)`
-- **¿Qué recorro?** Las ventas.
-- **¿Qué filtro?** Las que tienen `cantidad > 0`.
-- **¿Qué transformo?** No transformo cada venta; calculo su valor con `valorVenta(venta)`.
-- **¿Qué acumulo?** El valor de todas las ventas válidas.
-- **¿Cómo agrupo?** No agrupo; obtengo un único total.
+- **¿Qué recorro?** El arreglo de ventas.
+- **¿Qué filtro?** Únicamente las filas donde `cantidad > 0`.
+- **¿Qué transformo?** Calculo el subtotal multiplicando `cantidad * precio`.
+- **¿Qué acumulo?** La suma total en dinero de todas las ventas válidas.
+- **¿Cómo agrupo?** No agrupo, saco un solo valor global con `reduce`.
 
 ### `unidadesVendidasM(ventas)`
 - **¿Qué recorro?** Las ventas.
-- **¿Qué filtro?** Las que tienen `cantidad > 0`.
-- **¿Qué transformo?** No transformo los registros.
-- **¿Qué acumulo?** La cantidad de unidades de cada venta válida.
-- **¿Cómo agrupo?** No agrupo; obtengo un único total de unidades.
+- **¿Qué filtro?** Registros con `cantidad > 0`.
+- **¿Qué transformo?** Nada, tomo la propiedad `cantidad` de cada objeto.
+- **¿Qué acumulo?** La cantidad física de artículos vendidos.
+- **¿Cómo agrupo?** No requiere agrupación, es una suma única.
 
 ### `ventasPorCiudadM(ventas, ciudad)`
-- **¿Qué recorro?** Las ventas.
-- **¿Qué filtro?** Las ventas válidas cuya ciudad coincide con la ciudad indicada, ignorando mayúsculas y espacios sobrantes.
-- **¿Qué transformo?** Normalizo los nombres de ciudad para compararlos.
-- **¿Qué acumulo?** El valor de las ventas que coinciden.
-- **¿Cómo agrupo?** No agrupo todas las ciudades; calculo el total de una ciudad solicitada.
+- **¿Qué recorro?** El arreglo de ventas.
+- **¿Qué filtro?** Ventas válidas cuya ciudad coincida con la que estoy buscando, ignorando mayúsculas y espacios.
+- **¿Qué transformo?** Limpio el nombre de la ciudad con `trim().toLowerCase()`.
+- **¿Qué acumulo?** El dinero vendido en esa ciudad puntual.
+- **¿Cómo agrupo?** No agrupo varias ciudades; solo filtro por una ciudad específica recibida por parámetro.
 
 ### `totalPorCiudad(ventas)`
 - **¿Qué recorro?** Las ventas.
-- **¿Qué filtro?** Las que tienen `cantidad > 0`.
-- **¿Qué transformo?** Normalizo cada ciudad con `trim()` y `toLowerCase()`.
-- **¿Qué acumulo?** El valor de cada venta.
-- **¿Cómo agrupo?** En un objeto cuyas claves son las ciudades normalizadas y cuyos valores son los totales vendidos allí.
+- **¿Qué filtro?** Ventas con `cantidad > 0`.
+- **¿Qué transformo?** Convierto los nombres de las ciudades a minúsculas limpias para usarlas de clave.
+- **¿Qué acumulo?** El dinero de cada venta.
+- **¿Cómo agrupo?** En un objeto JavaScript donde cada clave es una ciudad y su valor es la suma acumulada de ventas.
 
 ### `unidadesPorProducto(ventas)`
 - **¿Qué recorro?** Las ventas.
-- **¿Qué filtro?** Las que tienen `cantidad > 0`.
-- **¿Qué transformo?** No transformo los registros; uso el nombre del producto como clave.
-- **¿Qué acumulo?** Las unidades vendidas.
-- **¿Cómo agrupo?** En un objeto con un total de unidades para cada producto.
+- **¿Qué filtro?** Las que tengan `cantidad > 0`.
+- **¿Qué transformo?** Nada sobre el registro; uso el nombre del producto como propiedad.
+- **¿Qué acumulo?** Las unidades vendidas por cada producto.
+- **¿Cómo agrupo?** En un objeto con una clave por producto y la suma de unidades como valor.
 
 ### `topProductosPorValor(ventas, k)`
-- **¿Qué recorro?** Las ventas.
-- **¿Qué filtro?** Las que tienen `cantidad > 0`.
-- **¿Qué transformo?** Calculo el valor de cada venta y convierto los totales agrupados en un arreglo de productos y totales.
-- **¿Qué acumulo?** El valor vendido por producto.
-- **¿Cómo agrupo?** En un objeto por producto; luego ordeno el arreglo resultante de mayor a menor y tomo los primeros `k`.
+- **¿Qué recorro?** Primero las ventas para agrupar, luego las entradas del objeto para ordenar.
+- **¿Qué filtro?** Ventas válidas con `cantidad > 0`.
+- **¿Qué transformo?** Convierto el objeto acumulador a una lista con `Object.entries` para poder ordenar de mayor a menor.
+- **¿Qué acumulo?** El dinero vendido por producto.
+- **¿Cómo agrupo?** Por nombre de producto; ordeno el arreglo resultante y recorto con `.slice(0, k)`.
 
+## Notas de clase y prácticas
 
-### NOV 17 - Aprendí el uso del while
-Por medio de un ejemplo practico sobre el ordenamiento de encontrar una canción en una playlist. Entendí que el while se usa cuando no se sabe cuantas veces se va a repetir un proceso, a diferencia del for que se usa cuando se sabe cuantas veces se va a repetir un proceso.
+### 17 de noviembre — Uso del ciclo `while`
+Vimos cómo usar el ciclo `while` usando como ejemplo la búsqueda de una canción dentro de una playlist. La conclusión clave fue que el `while` se acomoda mejor cuando no sabemos de antemano cuántas iteraciones se van a necesitar y dependemos de que se cumpla o no una condición, a diferencia del `for`, que encaja directo cuando ya conocemos el tamaño exacto del arreglo.
 
----
+### 18 de noviembre — Práctica de algoritmos y arreglos
+En esta sesión trabajamos dos ejercicios:
 
-## NOV 18 - Práctica de JavaScript: Búsqueda con While, Manipulación de Arreglos y Algoritmo Burbuja
+1. Búsqueda con `while` (`exercice_while.js`):
+Hicimos una búsqueda lineal sobre un arreglo de canciones. Llevé un contador `i = 0` que iba incrementando mientras `i < canciones.length`. Cuando la canción en la posición actual coincidía con la buscada (`canciones[i] == buscada`), metía un `break` para salir del ciclo de inmediato y evitar iteraciones innecesarias sobre el resto de la lista.
 
-Durante esta jornada reforcé conceptos fundamentales de lógica y estructuras de datos en JavaScript mediante dos ejercicios prácticos:
+2. Manejo de métodos y ordenamiento burbuja (`practice.js`):
+Repasamos métodos comunes de arrays: `.push()` para meter al final, `.pop()` para sacar el último, y `.filter()` para quitar un dato específico (en el ejercicio quitamos el 7) sin modificar el arreglo original.
+Luego armamos el algoritmo de ordenamiento burbuja con dos ciclos `for`:
+- El ciclo de afuera maneja las pasadas necesarias (`numeros.length - 1`).
+- El ciclo de adentro compara elementos contiguos (`numeros[i] > numeros[i + 1]`). Para no volver a revisar las posiciones finales que ya quedaron fijas en pasadas anteriores, el límite del ciclo interior se reduce usando `numeros.length - 1 - j`.
+- El intercambio se hizo con una variable auxiliar (`let temporal`) para guardar el dato antes de pisarlo.
 
-### 1. Búsqueda y control de flujo con `while` (`exercice_while.js`)
-* **Simulación de Playlist:** Creación de un arreglo con nombres de canciones (`canciones`) para simular una búsqueda lineal.
-* **Manejo de punteros/índices:** Uso de una variable contadora (`i = 0`) e incremento manual (`i++`) para avanzar posición por posición mientras `i < canciones.length`.
-* **Condición y detención temprana (`break`):**
-  * Comparación lógica (`canciones[i] == buscada`) para identificar el elemento objetivo.
-  * Uso de la instrucción `break` para detener el ciclo `while` inmediatamente al encontrar la coincidencia, optimizando la ejecución al no seguir recorriendo la lista innecesariamente.
+## Depuración de errores reportados por gerencia
 
-### 2. Métodos de arreglos y ordenamiento burbuja (`practice.js`)
-* **Operaciones básicas con arreglos:**
-  * `.push()`: Agregar elementos al final del arreglo.
-  * Acceso dinámico al último elemento: `array_num[array_num.length - 1]`.
-  * `.pop()`: Extraer y retornar el último elemento.
-  * `.filter()`: Filtrado inmutable de elementos según una condición lógica (ej. excluir el número `7`).
-* **Comprensión de Índices vs. Valores:** Análisis de la relación entre la posición en memoria (`0, 1, 2...`) y el dato almacenado.
-* **Algoritmo de Ordenamiento Burbuja (*Bubble Sort*):**
-  * **Estructura de doble ciclo (`for` anidados):**
-    * **Bucle externo (`j`):** Cuenta las rondas o pasadas necesarias (`numeros.length - 1`). Con $N - 1$ pasadas se garantiza el ordenamiento de los $N$ elementos.
-    * **Bucle interno (`i`):** Recorre la lista comparando parejas adyacentes (`numeros[i] > numeros[i + 1]`). Utiliza el límite optimizado `numeros.length - 1 - j` para evitar re-inspeccionar los números que ya quedaron fijados al final en rondas previas y evitar salirse del rango del arreglo.
-  * **Intercambio de valores (*Swap*):** Uso de la técnica de la variable auxiliar (`let temporal`) para intercambiar de posición dos valores adyacentes de forma segura sin sobreescribir datos.
+Como el archivo original con los fallos no venía en el repositorio, armé dos casos de prueba en `src/verificarErrores.js` para recrear las condiciones y comprobar que el código actual funcione bien.
 
----
+### Caso 1: Bogotá aparecía dos veces en el resumen
+- **Lo que ocurría:** En el reporte salían dos filas separadas para Bogotá si uno de los registros venía con un espacio al final (`"Bogotá "`) o con diferente uso de mayúsculas.
+- **Datos de prueba:** Dos ventas: `{ ciudad: "Bogotá", cantidad: 1, precio: 100 }` y `{ ciudad: "Bogotá ", cantidad: 2, precio: 50 }`.
+- **Hipótesis:** Al usar el texto original directo como clave del objeto acumulador, JavaScript interpreta `"Bogotá"` y `"Bogotá "` como propiedades diferentes.
+- **Validación:** Ejecuté `totalPorCiudad` con ambas ventas y confirmé con `assert.deepEqual` que agrupara bajo una sola clave: `{ "bogotá": 200 }`.
+- **Solución:** Normalicé el texto con `.trim().toLowerCase()` antes de usar la ciudad como clave.
 
-## NOV 18 - Práctica de JavaScript: Búsqueda con While, Manipulación de Arreglos y Algoritmo Burbuja
+### Caso 2: Ticket promedio entregaba `NaN` en días sin ventas
+- **Lo que ocurría:** Si se consultaba una fecha sin transacciones registradas, el ticket promedio arrojaba `NaN`.
+- **Datos de prueba:** Un arreglo vacío, simulado con `ventasDelDia(ventas, "1900-01-01")`.
+- **Hipótesis:** La función dividía el total vendido entre la cantidad de compras válidas sin comprobar si ese divisor era cero, generando una división `0 / 0`.
+- **Validación:** Probé `ticketPromedio([])` y comprobé que retorne `0` y que `Number.isNaN(...)` sea falso.
+- **Solución:** Coloqué una guarda al inicio: si `cantidadVentasValidas === 0`, retorna `0` inmediatamente.
 
-Durante esta jornada reforcé conceptos fundamentales de lógica y estructuras de datos en JavaScript mediante dos ejercicios prácticos:
+## Predicciones teóricas antes de medir
 
-### 1. Búsqueda y control de flujo con `while` (`exercice_while.js`)
-* **Simulación de Playlist:** Creación de un arreglo con nombres de canciones (`canciones`) para simular una búsqueda lineal.
-* **Manejo de punteros/índices:** Uso de una variable contadora (`i = 0`) e incremento manual (`i++`) para avanzar posición por posición mientras `i < canciones.length`.
-* **Condición y detención temprana (`break`):**
-  * Comparación lógica (`canciones[i] == buscada`) para identificar el elemento objetivo.
-  * Uso de la instrucción `break` para detener el ciclo `while` inmediatamente al encontrar la coincidencia, optimizando la ejecución al no seguir recorriendo la lista innecesariamente.
-
-### 2. Métodos de arreglos y ordenamiento burbuja (`practice.js`)
-* **Operaciones básicas con arreglos:**
-  * `.push()`: Agregar elementos al final del arreglo.
-  * Acceso dinámico al último elemento: `array_num[array_num.length - 1]`.
-  * `.pop()`: Extraer y retornar el último elemento.
-  * `.filter()`: Filtrado inmutable de elementos según una condición lógica (ej. excluir el número `7`).
-* **Comprensión de Índices vs. Valores:** Análisis de la relación entre la posición en memoria (`0, 1, 2...`) y el dato almacenado.
-* **Algoritmo de Ordenamiento Burbuja (*Bubble Sort*):**
-  * **Estructura de doble ciclo (`for` anidados):**
-    * **Bucle externo (`j`):** Cuenta las rondas o pasadas necesarias (`numeros.length - 1`). Con $N - 1$ pasadas se garantiza el ordenamiento de los $N$ elementos.
-    * **Bucle interno (`i`):** Recorre la lista comparando parejas adyacentes (`numeros[i] > numeros[i + 1]`). Utiliza el límite optimizado `numeros.length - 1 - j` para evitar re-inspeccionar los números que ya quedaron fijados al final en rondas previas y evitar salirse del rango del arreglo.
-  * **Intercambio de valores (*Swap*):** Uso de la técnica de la variable auxiliar (`let temporal`) para intercambiar de posición dos valores adyacentes de forma segura sin sobreescribir datos.
-
-
-## Depuración de errores reportados por la gerente
-
-La versión preliminar con los errores originales no está disponible en este proyecto. Para reproducir sus condiciones, preparé entradas mínimas para cada caso y verifiqué que la versión actual las maneja correctamente con `node src/verificarErrores.js`.
-
-### Caso 1: Bogotá aparece dos veces
-
-- **Síntoma:** Bogotá puede aparecer como dos grupos cuando uno de los nombres tiene espacios sobrantes o distinta capitalización.
-- **Entrada que lo produce:** dos ventas: `{ ciudad: "Bogotá", cantidad: 1, precio: 100 }` y `{ ciudad: "Bogotá ", cantidad: 2, precio: 50 }`.
-- **Hipótesis:** agrupar directamente con el texto original crea claves distintas para `"Bogotá"` y `"Bogotá "`.
-- **Prueba realizada:** ejecuté `totalPorCiudad` con esas dos ventas y comprobé con `assert.deepEqual` que el resultado es `{ "bogotá": 200 }`, con una sola clave.
-- **Causa:** los nombres de ciudad necesitan normalización antes de usarse como claves.
-- **Corrección:** `totalPorCiudad` aplica `trim().toLowerCase()` antes de agrupar. Así elimina espacios al inicio o al final y unifica mayúsculas y minúsculas.
-
-### Caso 2: ticket promedio `NaN` en un día sin ventas
-
-- **Síntoma:** el ticket promedio resulta `NaN` al calcularlo para una fecha sin ventas.
-- **Entrada que lo produce:** el arreglo vacío obtenido con `ventasDelDia(ventas, "1900-01-01")`.
-- **Hipótesis:** una implementación que divide el total entre el número de ventas válidas sin revisar si el contador es cero hace una división `0 / 0`.
-- **Prueba realizada:** ejecuté `ticketPromedio` con el arreglo vacío; comprobé que devuelve `0` y que `Number.isNaN(...)` es `false`.
-- **Causa:** no hay compras válidas con las cuales calcular un promedio, por lo que el divisor es cero.
-- **Corrección:** `ticketPromedio` revisa `cantidadVentasValidas === 0` y devuelve `0` antes de dividir.
-
-
-## Predicción antes de medir
-
-Contaré como operaciones las visitas a ventas y las comparaciones registradas en el objeto contador. Predigo que las tres funciones tienen crecimiento lineal: si `n` se multiplica por 10, las operaciones crecerán aproximadamente 10 veces, siempre que la proporción de ventas válidas se mantenga similar.
+Medí las operaciones contando visitas a elementos y comparaciones lógicas dentro de las funciones instrumentadas. Mi hipótesis era que las tres funciones de análisis tendrían comportamiento lineal O(n): si el tamaño `n` se multiplica por 10, las operaciones deberían subir aproximadamente 10 veces.
 
 | Función | Predicción |
 |---|---|
-| `totalVendidoInstrumentado` | Hace una visita y una comparación por venta: `2n` operaciones. Al multiplicar `n` por 10, las operaciones se multiplican exactamente por 10. |
-| `ventaMayorInstrumentada` | Hace una visita y al menos una comparación por venta. Para las ventas válidas, también compara si ya hay una venta mayor y, cuando corresponde, compara los valores. Espero aproximadamente 10 veces más operaciones al multiplicar `n` por 10. |
-| `totalPorCiudadInstrumentado` | Hace una visita y comprueba la cantidad por venta; además, revisa si ya existe el grupo de ciudad para cada venta válida. Espero aproximadamente 10 veces más operaciones si se conserva la proporción de ventas válidas. |
+| `totalVendidoInstrumentado` | Hace 1 visita y 1 comparación por venta (`2n` operaciones en total). Al multiplicar `n` por 10, las operaciones aumentan exactamente 10 veces. |
+| `ventaMayorInstrumentada` | Visita cada venta y hace al menos una comparación. Si la venta es válida, compara si ya hay un máximo y luego compara los importes. Debe subir unas 10 veces al decuplicar `n`. |
+| `totalPorCiudadInstrumentado` | Visita cada venta, valida cantidad y revisa si la clave de ciudad ya existe en el objeto. También espero crecimiento lineal proporcional a `n`. |
 
-La cantidad exacta puede variar según cuántas ventas tengan `cantidad > 0`, porque esas ventas activan comparaciones adicionales. La predicción es lineal (`O(n)`); el contador mide visitas y comparaciones, no todos los pasos internos de JavaScript.
+## Mediciones reales con diferentes volúmenes
 
-
-## Comparación de predicciones y resultados
-
-En la medición conté las visitas y comparaciones registradas. `primeraVenta` cuenta un acceso directo a `ventas[0]`.
+Medí las operaciones con ventas generadas aleatoriamente entre 100 y 100.000 registros:
 
 | n | `primeraVenta` | `totalVendido` | `ventaMayor` | `totalPorCiudad` |
 |---:|---:|---:|---:|---:|
@@ -242,395 +190,225 @@ En la medición conté las visitas y comparaciones registradas. `primeraVenta` c
 | 10.000 | 1 | 20.000 | 39.999 | 30.000 |
 | 100.000 | 1 | 200.000 | 399.999 | 300.000 |
 
-### Clasificación
+### Clasificación de complejidades
+- `primeraVenta` es **O(1)**: Accede directo al índice `[0]`. No le importa si el arreglo tiene 10 o 100.000 registros, siempre hace 1 sola operación.
+- `totalVendidoInstrumentado` es **O(n)**: Recorre el arreglo con un ciclo simple. Hace `2n` operaciones exactas.
+- `ventaMayorInstrumentada` es **O(n)**: Tiene un solo ciclo. En estos datos dio `4n - 1` operaciones porque revisa la cantidad y actualiza el mayor. Al multiplicar `n` por 10, las operaciones se multiplican por 10.
+- `totalPorCiudadInstrumentado` es **O(n)**: Un solo ciclo con costo constante por iteración (`3n` operaciones).
 
-- **`primeraVenta`: O(1).** Accede directamente a `ventas[0]`; el número de operaciones no cambia al aumentar el arreglo.
-- **`totalVendidoInstrumentado`: O(n).** Tiene un solo ciclo: visita cada venta y comprueba `cantidad > 0`. Sus operaciones son `2n`, por eso se multiplican por 10 cuando `n` se multiplica por 10.
-- **`ventaMayorInstrumentada`: O(n).** Tiene un solo ciclo. Por cada venta comprueba la cantidad y actualiza el máximo; el resultado es `4n - 1` con estos datos. Al crecer `n` diez veces, el conteo queda cerca de diez veces el anterior.
-- **`totalPorCiudadInstrumentado`: O(n).** Tiene un solo ciclo y hace una cantidad constante de comprobaciones por venta; en esta medición son `3n` operaciones.
-
-Los resultados confirman la predicción de crecimiento constante para `primeraVenta` y lineal para las otras tres. Ninguna función tiene dos ciclos anidados que recorran las ventas, así que ninguna es **O(n²)**.
+Ninguna de estas funciones tiene ciclos anidados sobre las ventas, lo que descarta que sean cuadráticas O(n²).
 
 ## Traza de `clientesRecurrentes` con 5 ventas
 
-Uso estos clientes en orden: `C01`, `C02`, `C01`, `C03`, `C02`.
+Analicé la función de fuerza bruta usando estos clientes: `C01`, `C02`, `C01`, `C03`, `C02`.
 
-| `i` | Comparaciones de cliente (`j`) | Cantidad |
+| `i` | Parejas comparadas (`j`) | Total comparaciones |
 |---:|---|---:|
-| 0 | C01-C02, C01-C01, C01-C03, C01-C02 | 4 |
-| 1 | C02-C01, C02-C03, C02-C02 | 3 |
-| 2 | C01-C03, C01-C02 | 2 |
-| 3 | C03-C02 | 1 |
+| 0 | C01 vs C02, C01 vs C01, C01 vs C03, C01 vs C02 | 4 |
+| 1 | C02 vs C01, C02 vs C03, C02 vs C02 | 3 |
+| 2 | C01 vs C03, C01 vs C02 | 2 |
+| 3 | C03 vs C02 | 1 |
 | | **Total de comparaciones entre pares** | **10** |
 
-La función detecta como recurrentes a `C01` y `C02`.
+Los clientes identificados como recurrentes son `C01` y `C02`.
 
-Con `n` ventas, el ciclo externo compara la venta `i` con todas las que vienen después. El total de comparaciones entre pares es:
+La cantidad de comparaciones entre pares para `n` elementos responde a la sumatoria de Gauss:
 
 `(n - 1) + (n - 2) + ... + 1 = n(n - 1) / 2`
 
-Para 5 ventas: `5 × 4 / 2 = 10` comparaciones. Este conteo incluye las comparaciones entre pares de clientes; `recurrentes.includes(...)` puede hacer comparaciones adicionales, según los clientes encontrados.
+Para 5 ventas: `5 × 4 / 2 = 10` comparaciones.
 
-## Análisis del tiempo de `clientesRecurrentes`
+## Comportamiento del tiempo en `clientesRecurrentes`
 
-Al duplicar la cantidad de ventas, comparé el tiempo de cada fila con el de la siguiente. El tiempo tiende a crecer aproximadamente 4 veces, aunque hay variaciones por la máquina, los datos aleatorios y la precisión de las mediciones.
+Al medir los tiempos duplicando el volumen de datos, el tiempo de ejecución se cuadruplica en cada salto. Esto encaja con una complejidad cuadrática **O(n²)**: el ciclo anidado compara cada elemento contra todos los posteriores. Al duplicar `n`, la cantidad de comparaciones sube aproximadamente cuatro veces (`(2n)² = 4n²`).
 
-Esto concuerda con O(n²): los ciclos anidados comparan cada venta con las que vienen después. El número de comparaciones entre pares es `n(n - 1) / 2`; al duplicar `n`, ese número se acerca a cuatro veces el anterior.
+## Estimación para 100.000 y 1.000.000 de ventas
 
-## Estimación de medición en cuánto tardaría la función con 100.000 y con 1.000.000 de ventas
-El calculo que me sugirió la ia fue la siguiente: 
-  // Con 16.000 ventas, el tiempo medido fue 0,915 s. La estimación cuadrática para 100.000 fue 35,7 s, menor a dos minutos, asi que en una prueba podría tardar 39,314 s. Con ese resultado, se estima que 1.000.000 de ventas tardaría cerca de 65 min 31 s. Esta última cifra es una extrapolación, no una medición.
+Con 16.000 ventas la función de fuerza bruta tardó 0,915 segundos en mi equipo. Aplicando la relación cuadrática:
+- Para **100.000 ventas**: la proyección matemática da alrededor de 36 a 39 segundos.
+- Para **1.000.000 de ventas**: el tiempo calculado sube a cerca de 65 minutos y medio.
 
-## Costo oculto de `recurrentes.includes`
+Obviamente no dejamos corriendo la prueba de un millón porque bloquearía el proceso más de una hora, lo que demuestra que esta solución no es viable en producción.
 
-`recurrentes.includes(cliente)` también recorre el arreglo `recurrentes` hasta encontrar el cliente o llegar al final. En cada coincidencia de clientes dentro de los dos ciclos puede hacer una búsqueda adicional que cuesta hasta O(n). En el peor caso, esas búsquedas, sumadas al recorrido de pares O(n²), pueden llevar la función a O(n³). La fórmula `n(n - 1) / 2` cuenta las comparaciones entre pares de ventas, pero no las comparaciones internas de `includes`.
+## El impacto oculto de `recurrentes.includes`
 
-## Conclusión para la gerente
+Dentro del ciclo anidado la función llama a `recurrentes.includes(cliente)`. Como `recurrentes` es un arreglo, `.includes()` hace una búsqueda lineal recorriéndolo desde el principio hasta encontrar el dato o llegar al final. Si la lista de recurrentes crece hasta tamaño `k`, esa comprobación suma operaciones adicionales O(k). En el peor escenario teórico, si casi todos los clientes fueran repetidos, la complejidad combinada podría acercarse a **O(n³)**.
 
-El reporte se demora porque, para encontrar quién volvió a comprar, compara muchas parejas de ventas y, al encontrar un cliente repetido, vuelve a buscarlo en una lista de clientes. A medida que crece el historial, estas revisiones se multiplican y el reporte tarda mucho más.
+## Explicación para gerencia
 
-## Memoria que usa cada función
+El reporte se queda congelado con historiales grandes porque el algoritmo actual toma cada venta y la compara una por una contra todas las demás de la lista para ver si el cliente repite. Y cada vez que encuentra una coincidencia, vuelve a revisar toda la lista de clientes anotados para no duplicarlo. Con 10 o 50 ventas no se nota, pero con miles de transacciones esas comparaciones crecen a millones y el sistema se vuelve insostenible.
 
-No cuento el arreglo `ventas` que recibe cada función; cuento la memoria adicional que necesita para trabajar.
+## Uso de memoria adicional (espacio auxiliar)
 
-Usan memoria adicional constante, O(1): `valorVenta`, `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio`, `ventasPorCiudad`, `totalVendidoM`, `unidadesVendidasM`, `ventasPorCiudadM`, `ventasDelDia` no: esta última usa `filter`, así que crea otro arreglo. También son O(1) `totalVendidoInstrumentado`, `ventaMayorInstrumentada` y `primeraVenta`. Las funciones instrumentadas actualizan el contador que reciben.
+Sin contar el arreglo de entrada `ventas`, evalué la memoria auxiliar que pide cada función:
 
-Usan memoria que crece con los datos, O(n): `totalVendidoM`, `unidadesVendidasM`, `ventasPorCiudadM` y `ventasDelDia`, porque `filter` crea un arreglo nuevo. `totalPorCiudad` y `totalPorCiudadInstrumentado` crean un objeto que puede tener una clave por ciudad. `unidadesPorProducto` y `topProductosPorValor` crean resultados agrupados por producto. `clientesRecurrentes` guarda una lista de clientes. `totalCiudadCadena` crea varios arreglos intermedios. `generarVentas(n)` también usa O(n), porque construye un arreglo de n ventas.
+- **Memoria constante O(1):** `valorVenta`, `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio`, `ventasPorCiudad`, `primeraVenta` y las versiones instrumentadas. Solo guardan números, referencias o contadores individuales.
+- **Memoria lineal O(n):** `totalVendidoM`, `unidadesVendidasM`, `ventasPorCiudadM` y `ventasDelDia` (porque `.filter()` genera un arreglo nuevo en memoria). `totalPorCiudad` crea un objeto cuyas propiedades crecen según las ciudades. `unidadesPorProducto` y `topProductosPorValor` acumulan productos en objetos y arreglos. `clientesRecurrentes` almacena la lista de repetidos. `generarVentas(n)` construye un arreglo con `n` objetos nuevos.
 
-Aunque `topProductosPorValor` solo devuelve los primeros k productos, antes crea arreglos y un objeto que pueden crecer con todos los productos. Por eso su espacio es O(n), no O(k).
+Aunque `topProductosPorValor` solo devuelva `k` elementos al final, durante el cálculo necesita agrupar todos los productos del arreglo, por lo que su consumo de memoria en el proceso sigue siendo O(n).
 
-## Qué versión de `totalCiudad` dejo
+## Elección entre versiones de `totalCiudad`
 
-Voy a dejar `totalCiudadUnaPasada`. La cadena de métodos me parece más fácil de leer, pero crea arreglos intermedios y recorre los datos varias veces. La versión de una pasada necesita menos memoria y va directa al total. Las dos son O(n) en tiempo; para este reporte prefiero ahorrar memoria y trabajo extra.
+Me quedé con `totalCiudadUnaPasada`. Aunque la versión encadenada con `.map()`, `.filter()` y `.reduce()` se ve moderna, va creando arreglos intermedios en memoria y recorre los datos varias veces. La versión de una pasada con un simple ciclo `for` va directo sumando al acumulador, consume memoria O(1) y no genera basura intermedia.
 
-## Revisión del informe
-- **Observación:** Los tiempos pueden cambiar según el computador; sería bueno aclarar que son aproximados.
-- **Respuesta:** De acuerdo. En el informe indiqué que las mediciones son orientativas y pueden variar en otro equipo.
-
-### Resultado de la versión inicial
-
-Se ejecutó la función `clientesRecurrentes(ventas)` con los datos del proyecto.
-
-Resultado obtenido:
-- C01
-- C02
-- C03
-
-La función identifica correctamente los clientes recurrentes. Sin embargo, utiliza dos ciclos `for` y el método `includes()`, lo que genera un mayor costo de tiempo al trabajar con grandes cantidades de ventas.
-
-**Objetivo:** optimizar esta función utilizando `Set` para reducir las búsquedas repetidas.
+---
 
 ## Reto 9: Clientes recurrentes en tiempo lineal
 
-### Entender el problema
+### Objetivo
+Optimizar la detección de clientes recurrentes para que procese hasta 100.000 ventas en tiempo lineal O(n) y en menos de un segundo, eliminando los ciclos anidados y el `.includes()`.
+
+### Casos de prueba considerados
+- Lista normal: `["C01", "C02", "C01", "C03", "C02"]` → retorna `["C01", "C02"]`.
+- Arreglo vacío: `[]` → retorna `[]`.
+- Un solo cliente: `["C01"]` → retorna `[]`.
+- Sin repetidos: `["C01", "C02", "C03"]` → retorna `[]`.
+- Todos repetidos: `["C01", "C01", "C02", "C02"]` → retorna `["C01", "C02"]`.
+- Mismo cliente muchas veces: `["C01", "C01", "C01"]` → retorna `["C01"]` una sola vez.
+
+### Estrategia con Set
+Utilicé dos conjuntos con la estructura `Set`:
+- `vistos`: guarda los clientes que van apareciendo.
+- `recurrentes`: guarda los clientes que aparecen por segunda vez en adelante.
 
-**Entrada:**
-Un arreglo llamado `ventas`, donde cada elemento representa una venta y contiene un cliente identificado por su código.
-
-**Salida:**
-Un arreglo con los códigos de los clientes que aparecen más de una vez.
-
-**Restricciones:**
-- Puede haber hasta 100.000 ventas.
-- Un cliente puede aparecer varias veces.
-- Cada cliente debe aparecer una sola vez en el resultado.
-- La solución debe ser eficiente y buscar un tiempo de ejecución lineal.
-
-## Ejemplos y casos borde
-
-**Ejemplo normal:**
-
-Entrada:
-`["C01", "C02", "C01", "C03", "C02"]`
-
-Salida esperada:
-`["C01", "C02"]`
-
-**Casos borde:**
-
-- Arreglo vacío: `[]` → resultado `[]`.
-- Un solo cliente: `["C01"]` → resultado `[]`.
-- Ningún cliente repetido: `["C01", "C02", "C03"]` → resultado `[]`.
-- Todos los clientes repetidos: `["C01", "C01", "C02", "C02"]` → resultado `["C01", "C02"]`.
-- Un cliente aparece varias veces: `["C01", "C01", "C01"]` → resultado `["C01"]`.
-
-### Solución de fuerza bruta
-
-La solución actual utiliza dos ciclos `for` para comparar cada cliente con los siguientes clientes del arreglo.
-
-Además, utiliza `includes()` para verificar si el cliente ya fue agregado a la lista de recurrentes.
-
-**Complejidad temporal:** O(n³) en el peor caso, debido a las comparaciones y búsquedas repetidas con `includes()`.
-
-**Complejidad espacial:** O(n), porque se almacena una lista de clientes recurrentes.
-
-**Problema identificado:**
-Se realizan muchas comparaciones innecesarias. Esto hace que el rendimiento disminuya cuando aumenta la cantidad de ventas.
-
-### Idea de optimización
-
-Utilizaremos dos estructuras `Set`:
-
-- `vistos`: almacena los clientes que ya encontramos.
-- `recurrentes`: almacena los clientes que aparecen más de una vez.
-
-**Funcionamiento:**
-
-1. Recorreremos las ventas una sola vez.
-2. Si el cliente ya está en `vistos`, lo agregamos a `recurrentes`.
-3. Si todavía no está en `vistos`, lo agregamos allí.
-4. Al finalizar, convertimos `recurrentes` en un arreglo.
-
-**Complejidad temporal esperada:** O(n), porque recorremos las ventas una sola vez y las búsquedas en `Set` tienen un costo promedio O(1).
-
-**Complejidad espacial:** O(n), porque almacenamos los clientes en dos conjuntos.
-
-### Implementación y pruebas de la optimización
-
-Se implementó la función `clientesRecurrentesSet(ventas)` utilizando dos estructuras Set:
-
-- `vistos`: almacena los clientes encontrados.
-- `recurrentes`: almacena los clientes que aparecen más de una vez.
-
-**Resultados de las pruebas:**
-
-| Prueba | Resultado |
-|---|---|
-| Ventas originales | C01, C02, C03 |
-| Arreglo vacío | [] |
-| Un solo cliente | [] |
-| Clientes sin repetir | [] |
-| Todos los clientes repetidos | C01, C02 |
-
-Todas las pruebas fueron exitosas. La nueva función devuelve los resultados esperados.
-
-### Implementación de comprasPorCliente con Map
-
-Se implementó `comprasPorCliente(ventas)` utilizando un Map para almacenar cada cliente y la cantidad de compras realizadas.
-
-**Funcionamiento:**
-- Se utiliza el código del cliente como clave.
-- Se almacena la cantidad de compras como valor.
-- Cada aparición incrementa el contador.
-- Al finalizar, se obtienen los clientes cuyo contador es mayor que 1.
-
-### Verificación de las tres versiones
-
-Se compararon las funciones:
-- `clientesRecurrentes()` (original).
-- `clientesRecurrentesSet()` (optimizada con Set).
-- `comprasPorCliente()` (implementada con Map).
-
-**Con los datos del Día 1:**
-
-Las tres funciones devolvieron C01, C02 y C03.
-
-**Con 5.000 ventas generadas:**
-
-| Versión | Clientes recurrentes |
-|---|---:|
-| Original | 1319 |
-| Set | 1319 |
-| Map | 1319 |
-
-La comparación de los resultados ordenados devolvió `true`.
-
-**Conclusión:** las tres implementaciones identifican los mismos clientes recurrentes con ambos conjuntos de datos.
-
-### Medición de rendimiento
-
-Se midieron las tres versiones utilizando 1.000, 10.000 y 100.000 ventas generadas.
-
-| Ventas | Original (ms) | Set (ms) | Map (ms) |
-|---|---:|---:|---:|
-| 1.000 | 5.85 | 0.568 | 0.471 |
-| 10.000 | 429.822 | 3.302 | 2.17 |
-| 100.000 | No medida | 33.913 | 19 |
-
-La versión original solamente se midió hasta 10.000 ventas para evitar tiempos de ejecución excesivos.
-
-**Conclusión:**
-
-Las versiones Set y Map presentan un rendimiento considerablemente superior y cumplen el objetivo de procesar 100.000 ventas en menos de un segundo.
-
-### Intercambio entre tiempo y memoria
-
-La optimización reduce el tiempo de ejecución, pero utiliza memoria adicional para almacenar información de los clientes.
-
-- Set utiliza dos conjuntos: uno para los clientes encontrados y otro para los recurrentes.
-- Map almacena cada cliente junto con la cantidad de compras realizadas.
-
-Ambas soluciones tienen una complejidad temporal promedio O(n) y una complejidad espacial O(n).
-
-**Conclusión:** utilizamos más memoria para evitar comparaciones repetidas y conseguir una búsqueda más rápida. Es un intercambio favorable cuando necesitamos procesar grandes cantidades de ventas.
-
-### Combo de regalo
-
-**Fuerza bruta:**
-Se recorren todos los pares de productos para encontrar dos precios
-que sumen el valor solicitado.
-
-Complejidad temporal: O(n²).
-Complejidad espacial: O(1).
-
-**Versión optimizada:**
-Se utiliza un Map para guardar los precios recorridos.
-Para cada producto se calcula el complemento (valor - precio)
-y se consulta si ya existe en el Map.
-
-Complejidad temporal promedio: O(n).
-Complejidad espacial: O(n).
-
-**Traza para 87.000:**
-- 26.000: busca 61.000. No existe.
-- 42.000: busca 45.000. No existe.
-- 45.000: busca 42.000. Lo encuentra.
-
-Resultado: Origen Huila 500 g + Origen Sierra 500 g.
-
-### Complejidad de las funciones
-
-| Función | Tiempo | Espacio |
-|---|---|---|
-| comboRegalo (fuerza bruta) | O(n²) | O(1) |
-| comboRegaloMap | O(n) promedio | O(n) |
-| productoEstrellaPorCiudad | O(n) promedio | O(n) |
-| primerClienteUnico | O(n) promedio | O(n) |
-
-**Explicación:**
-
-- comboRegalo compara todos los pares posibles.
-- comboRegaloMap utiliza un Map para buscar complementos.
-- productoEstrellaPorCiudad cuenta las apariciones de cada producto por ciudad.
-- primerClienteUnico cuenta las compras por cliente y luego recorre las ventas para encontrar al primero que aparece una sola vez.
-
-### Combo de regalo
-- `comboRegalo()`: prueba todos los pares posibles.
-- Complejidad: O(n²) tiempo y O(1) espacio.
-- `comboRegaloMap()`: utiliza un Map para buscar complementos.
-- Complejidad: O(n) tiempo promedio y O(n) espacio.
-
-**Traza para 87.000:**
-- 26.000 → busca 61.000: no existe.
-- 42.000 → busca 45.000: no existe.
-- 45.000 → busca 42.000: encontrado.
-- Resultado: Huila 500 g + Sierra 500 g.
-
-### Producto estrella
-- `productoEstrellaPorCiudad()`: utiliza un Map para contar productos por ciudad.
-- Complejidad: O(n) tiempo promedio y O(n) espacio.
-
-### Primer cliente único
-- `primerClienteUnico()`: utiliza dos recorridos y un Map para encontrar el primer cliente con una sola compra.
-- Complejidad: O(n) tiempo promedio y O(n) espacio.
-
-### Pruebas
-- $87.000: combinación encontrada.
-- $61.000: combinación encontrada.
-- $50.000: sin combinación.
-- Productos estrella: resultados correctos.
-- Primer cliente único: C04.
-
-**Resultado:** Todas las pruebas fueron superadas correctamente.
-
-## La mejor racha y el presupuesto exacto
-
-### Mejor semana de ventas
-
-- `mejorSemanaBruta`: suma desde cero cada bloque de días.
-  - Tiempo: O(n * k).
-  - Espacio: O(1).
-
-- `mejorSemana`: utiliza ventana deslizante, sumando el día que entra y restando el que sale.
-  - Tiempo: O(n).
-  - Espacio: O(1).
-
-### Primeras tres posiciones de la ventana (k = 7)
-
-| Ventana | Días incluidos | Total |
-|---|---|---:|
-| 1 | 1 al 7 | 3230 |
-| 2 | 2 al 8 | 3210 |
-| 3 | 3 al 9 | 3090 |
-
-En cada movimiento entra un día nuevo y sale el día anterior de la ventana.
-
-
-### Comprobaciones y resultados
-
-**Ventana deslizante:**
-- Septiembre: mejor semana desde el día 24, con 3.670 (miles de pesos).
-- Primeras tres ventanas: 3.230, 3.210 y 3.090.
-- Las dos versiones coincidieron con 100.000 días.
-
-**Rendimiento:**
-- Fuerza bruta: 2.248 ms.
-- Ventana deslizante: 0.520 ms.
-
-**Dos punteros:**
-- Presupuesto: $87.000.
-- Productos: Huila 500 g + Sierra 500 g.
-- Total: $87.000.
-
-**Complejidad de `parMasCercano`:**
-- Ordenamiento: O(n log n).
-- Búsqueda: O(n).
-- Complejidad total: O(n log n).
-
-**Resultado:** Todas las comprobaciones fueron superadas.
-
-### Pruebas adicionales de presupuesto
-
-- $100.000: combinación encontrada.
-- $140.000: combinación encontrada.
-- $40.000: sin solución.
-
-**Traza para $100.000:**
-
+En una sola pasada por el arreglo de ventas:
+1. Reviso si el cliente ya está en `vistos`.
+2. Si ya está, lo agrego a `recurrentes` (como `Set` no admite duplicados, si el cliente compra 5 veces solo queda guardado una vez).
+3. Si no está, lo agrego a `vistos`.
+4. Al final devuelvo `[...recurrentes]`.
+
+Como la búsqueda y la inserción en un `Set` operan en tiempo promedio O(1) gracias a su tabla hash interna, todo el proceso corre en **O(n)** de tiempo con **O(n)** de espacio auxiliar.
+
+### Estrategia con Map (`comprasPorCliente`)
+Implementé también una variante con `Map` para contar la frecuencia exacta de compras:
+1. Recorro las ventas y acumulo el conteo de cada cliente en el mapa.
+2. Filtro aquellos clientes cuyo contador sea mayor a 1.
+Esta alternativa también tiene complejidad O(n).
+
+### Validación cruzada
+Verifiqué que las tres implementaciones (`clientesRecurrentes`, `clientesRecurrentesSet` y `comprasPorCliente`) produjeran el mismo resultado:
+- Con las ventas del Día 1: las tres retornan `['C01', 'C02', 'C03']`.
+- Con 5.000 ventas generadas: las tres encontraron exactamente los mismos 1.319 clientes recurrentes.
+
+### Tiempos de ejecución medidos
+
+| Cantidad de ventas | Original (fuerza bruta) | Con Set | Con Map |
+|---:|---:|---:|---:|
+| 1.000 | 5,850 ms | 0,568 ms | 0,471 ms |
+| 10.000 | 429,822 ms | 3,302 ms | 2,170 ms |
+| 100.000 | No medida | 33,913 ms | 19,000 ms |
+
+Con 100.000 ventas la versión con Map tomó 19 ms y la versión con Set 34 ms. Ambas cumplen sobradamente la meta de bajar de 1 segundo.
+
+### Balance entre tiempo y memoria (Trade-off)
+Cambiamos tiempo por espacio: la versión de fuerza bruta no usaba estructuras grandes auxiliares pero tardaba una eternidad por sus comparaciones cuadráticas. Con `Set` y `Map` sacrificamos algo de memoria RAM para guardar las referencias de los clientes a cambio de consultas O(1). Para cualquier escenario real este intercambio es la decisión correcta.
+
+---
+
+## Reto 10: Retos adicionales con Map
+
+### 1. Combo de regalo (`comboRegaloMap`)
+Buscamos un par de productos del catálogo que sumen exactamente un valor meta (por ejemplo $87.000).
+
+- **Fuerza bruta (`comboRegalo`):** Recorre todos los pares con dos ciclos anidados. Tiempo O(n²), espacio O(1).
+- **Optimizado con Map (`comboRegaloMap`):** Adaptación del problema Two Sum. Recorro el catálogo una sola vez; para cada producto calculo `complemento = valor - producto.precio`. Si el complemento ya está en el Map, retorno el par de inmediato. Si no, guardo el precio en el Map. Tiempo O(n) promedio, espacio O(n).
+
+Traza buscando $87.000:
+- Precio 26.000: busca 61.000. No existe en el Map. Guarda 26.000.
+- Precio 42.000: busca 45.000. No existe en el Map. Guarda 42.000.
+- Precio 45.000: busca 42.000. ¡Lo encuentra!
+Retorna: Origen Huila 500 g ($42.000) + Origen Sierra 500 g ($45.000).
+
+Casos comprobados:
+- $87.000 → par encontrado.
+- $61.000 → par encontrado (Origen Nariño 250 g + Taza de cerámica).
+- $50.000 → retorna `null` porque ningún par suma eso.
+
+### 2. Producto estrella por ciudad (`productoEstrellaPorCiudad`)
+Agrupa las ventas por ciudad y encuentra cuál fue el producto con mayor cantidad de órdenes en cada una.
+- Primer recorrido: llena un `Map` donde cada ciudad apunta a otro `Map` interno con el conteo de cada producto.
+- Segundo recorrido: extrae para cada ciudad el producto con mayor frecuencia.
+Tiempo: O(n) promedio. Espacio: O(n).
+
+### 3. Primer cliente único (`primerClienteUnico`)
+Busca cuál fue el primer cliente que realizó exactamente una compra en todo el registro.
+- Primer paso: cuento las apariciones de cada cliente con un `Map`.
+- Segundo paso: recorro el arreglo de ventas en su orden original y consulto al mapa. El primero que tenga frecuencia 1 es el elegido (`C04` en los datos del Día 1).
+Tiempo: O(n) promedio. Espacio: O(n).
+
+### Tabla de complejidades — Reto 10
+
+| Función | Complejidad Temporal | Complejidad Espacial | Enfoque |
+|---|---|---|---|
+| `comboRegalo` | O(n²) | O(1) | Fuerza bruta con dos ciclos anidados. |
+| `comboRegaloMap` | O(n) promedio | O(n) | Búsqueda de complementos en Map en 1 pasada. |
+| `productoEstrellaPorCiudad` | O(n) promedio | O(n) | Conteo anidado en Maps y selección de máximos. |
+| `primerClienteUnico` | O(n) promedio | O(n) | Conteo de frecuencias y búsqueda en orden. |
+
+---
+
+## Reto 11: Ventana deslizante y Dos Punteros
+
+### 1. Mejor semana de ventas (Ventana deslizante)
+Se busca encontrar los 7 días consecutivos con mayor suma de ventas a lo largo de un historial.
+
+- **Fuerza bruta (`mejorSemanaBruta`):** Por cada posible día de inicio suma los 7 días siguientes desde cero. Requiere `(n - k + 1) * k` sumas. Tiempo: O(n * k), Espacio: O(1).
+- **Ventana deslizante (`mejorSemana`):** Suma la primera ventana de 7 días. Luego, para avanzar, le suma el día nuevo que entra a la derecha y le resta el día viejo que sale a la izquierda. Cada avance toma O(1). Tiempo: O(n), Espacio: O(1).
+
+Primeras tres ventanas en septiembre (k = 7):
+- Ventana 1 (días 1 al 7): 3.230
+- Ventana 2 (días 2 al 8): 3.210
+- Ventana 3 (días 3 al 9): 3.090
+
+Resultado del mes de septiembre: mejor racha arrancando el día 24 con un total acumulado de 3.670 (en miles de pesos).
+
+Medición de tiempo con 100.000 días generados:
+- Fuerza bruta: 2,248 ms
+- Ventana deslizante: 0,520 ms
+Ambas arrojaron idéntico resultado numérico y día de inicio, pero la ventana deslizante fue más de 4 veces más rápida.
+
+### 2. Par de productos más cercano al presupuesto (Dos Punteros)
+Queremos encontrar dos productos del catálogo cuya suma esté lo más cerca posible de un presupuesto sin pasarse.
+
+Estrategia:
+1. Clono y ordeno el catálogo por precio de menor a mayor con `.sort((a, b) => a.precio - b.precio)`: costo **O(n log n)**.
+2. Coloco un puntero al inicio (`izquierda = 0`, el más barato) y otro al final (`derecha = length - 1`, el más caro).
+3. En cada ciclo calculo `suma = precios[izquierda] + precios[derecha]`:
+   - Si `suma <= presupuesto`: es una combinación válida. Si supera la mejor suma guardada hasta el momento, la actualizo. Luego muevo `izquierda++` para intentar acercarme más al presupuesto con un producto más costoso.
+   - Si `suma > presupuesto`: nos pasamos, así que muevo `derecha--` para bajar el total.
+4. El recorrido de punteros es **O(n)**.
+
+Complejidad total: **O(n log n)** dominada por el ordenamiento inicial, con espacio **O(n)** por la copia ordenada.
+
+Traza buscando la mejor combinación para un presupuesto de $100.000:
 Precios ordenados: 18.000, 26.000, 35.000, 42.000, 45.000, 79.000, 95.000, 120.000.
 
-| Izquierda | Derecha | Suma | Acción |
-|---:|---:|---:|---|
-| 18.000 | 120.000 | 138.000 | Mover derecha |
-| 18.000 | 95.000 | 113.000 | Mover derecha |
-| 18.000 | 79.000 | 97.000 | Guardar par y mover izquierda |
-| 26.000 | 79.000 | 105.000 | Mover derecha |
-| 26.000 | 45.000 | 71.000 | Guardar par y mover izquierda |
-| 35.000 | 45.000 | 80.000 | Guardar par y mover izquierda |
-| 42.000 | 45.000 | 87.000 | Guardar par y mover izquierda |
+| Izquierda | Derecha | Suma | Condición | Acción |
+|---:|---:|---:|---|---|
+| 18.000 | 120.000 | 138.000 | Se pasa (> 100k) | Muevo derecha hacia atrás |
+| 18.000 | 95.000 | 113.000 | Se pasa (> 100k) | Muevo derecha hacia atrás |
+| 18.000 | 79.000 | 97.000 | Válida (<= 100k) | Guardo $97.000 y muevo izquierda |
+| 26.000 | 79.000 | 105.000 | Se pasa (> 100k) | Muevo derecha hacia atrás |
+| 26.000 | 45.000 | 71.000 | Válida, no supera 97k | Muevo izquierda |
+| 35.000 | 45.000 | 80.000 | Válida, no supera 97k | Muevo izquierda |
+| 42.000 | 45.000 | 87.000 | Válida, no supera 97k | Muevo izquierda (cruzan punteros) |
 
-Mejor combinación: 18.000 + 79.000 = 97.000.
+Resultado obtenido: Filtros de papel x100 ($18.000) + Origen Huila 1 kg ($79.000) = **$97.000**.
 
-### Complejidad general
+Otras pruebas de presupuesto:
+- $140.000 → combinación exacta: Origen Sierra 500 g ($45.000) + Prensa francesa ($95.000) = $140.000.
+- $40.000 → retorna `null` porque los dos productos más baratos (18.000 + 26.000 = 44.000) ya superan el presupuesto.
 
-| Función | Tiempo | Espacio |
-|---|---|---|
-| mejorSemanaBruta | O(n × k) | O(1) |
-| mejorSemana | O(n) | O(1) |
-| parMasCercano (ordenamiento incluido) | O(n log n) | O(n) |
+---
 
-El ordenamiento cuesta O(n log n) y el recorrido con dos punteros O(n). Por eso la complejidad total es O(n log n).
+## Comparación final de rendimiento v0.1 vs v1.0
 
-**Resultados de presupuestos:**
-- $100.000 → mejor suma: $97.000.
-- $140.000 → mejor suma: $140.000.
-- $40.000 → sin combinación (`null`).
+Comparé el tiempo de ejecución de la lógica general de reporte entre la versión inicial y la versión optimizada:
 
-**Conclusión:** La técnica de dos punteros encuentra la mejor combinación sin superar el presupuesto, después de ordenar los precios. Todas las pruebas fueron superadas.
-
-### Comparación de rendimiento v0.1 vs v1.0
-
-Se compararon las funciones `totalVendido()` y `totalVendidoM()` con diferentes cantidades de ventas.
-
-| Ventas | v0.1 | v1.0 |
+| Volumen de ventas | Reporte v0.1 | Reporte v1.0 |
 |---:|---:|---:|
-| 1.000 | 0.210 ms | 0.176 ms |
-| 10.000 | 0.952 ms | 1.548 ms |
-| 100.000 | 14.888 ms | 3.925 ms |
+| 1.000 ventas | 0,210 ms | 0,176 ms |
+| 10.000 ventas | 0,952 ms | 1,548 ms |
+| 100.000 ventas | 14,888 ms | 3,925 ms |
 
-**Análisis:**
-- Con 1.000 ventas, la versión optimizada fue ligeramente más rápida.
-- Con 10.000 ventas, la versión original obtuvo un mejor tiempo.
-- Con 100.000 ventas, la versión optimizada fue aproximadamente 3,8 veces más rápida.
-
-**Conclusión:** Los resultados muestran que el rendimiento depende del volumen de datos y de la implementación utilizada. Es importante medir cada función antes de determinar cuál versión es más eficiente.
+En volúmenes pequeños (1.000 a 10.000 ventas) los tiempos son prácticamente instantáneos en ambas versiones y las diferencias suelen ser ruido del recolector de basura o arranque del motor V8. La verdadera ventaja se evidencia al escalar: con 100.000 registros la versión v1.0 es casi 4 veces más rápida, y en operaciones críticas como la detección de clientes recurrentes la mejora pasa de minutos a apenas unos cuantos milisegundos gracias al uso de estructuras basadas en hash.

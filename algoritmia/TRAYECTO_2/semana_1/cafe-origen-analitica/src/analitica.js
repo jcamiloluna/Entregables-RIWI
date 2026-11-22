@@ -321,7 +321,6 @@ function comboRegaloMap(catalogo, valor) {
 function productoEstrellaPorCiudad(ventas) {
     const frecuencias = new Map();
 
-    // Primer recorrido: contar productos por ciudad
     for (const venta of ventas) {
         const ciudad = venta.ciudad;
         const producto = venta.producto;
@@ -338,7 +337,6 @@ function productoEstrellaPorCiudad(ventas) {
         );
     }
 
-    // Buscar el producto más vendido de cada ciudad
     const resultado = {};
 
     for (const [ciudad, productos] of frecuencias) {
@@ -361,7 +359,6 @@ function productoEstrellaPorCiudad(ventas) {
 function primerClienteUnico(ventas) {
     const frecuencias = new Map();
 
-    // Primer recorrido: contar compras por cliente
     for (const venta of ventas) {
         const cliente = venta.cliente;
 
@@ -371,7 +368,6 @@ function primerClienteUnico(ventas) {
         );
     }
 
-    // Segundo recorrido: encontrar el primero que compró una sola vez
     for (const venta of ventas) {
         if (frecuencias.get(venta.cliente) === 1) {
             return venta.cliente;
@@ -407,7 +403,6 @@ function mejorSemanaBruta(dias, k) {
 function mejorSemana(dias, k) {
     let total = 0;
 
-    // Calcular la primera ventana
     for (let i = 0; i < k; i++) {
         total += dias[i];
     }
@@ -415,7 +410,6 @@ function mejorSemana(dias, k) {
     let mejorTotal = total;
     let mejorInicio = 0;
 
-    // Deslizar la ventana
     for (let i = k; i < dias.length; i++) {
         total += dias[i] - dias[i - k];
 

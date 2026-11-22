@@ -13,7 +13,6 @@ const ventasDiarias = [
     710, 380, 360, 440, 500, 590, 650, 720, 400, 370
 ];
 
-// Comprobar septiembre
 console.log("=== SEPTIEMBRE ===");
 
 const fuerzaBruta = mejorSemanaBruta(ventasDiarias, 7);
@@ -24,7 +23,6 @@ console.log("Ventana deslizante:", optimizada);
 
 assert.deepEqual(fuerzaBruta, optimizada);
 
-// Comprobar las 3 primeras ventanas
 console.log("\n=== PRIMERAS TRES VENTANAS ===");
 
 for (let i = 0; i < 3; i++) {
@@ -35,7 +33,6 @@ for (let i = 0; i < 3; i++) {
     console.log(`Ventana ${i + 1}: ${total}`);
 }
 
-// Generar 100.000 días aleatorios
 const diasAleatorios = Array.from(
     { length: 100000 },
     () => Math.floor(Math.random() * 1000) + 1
