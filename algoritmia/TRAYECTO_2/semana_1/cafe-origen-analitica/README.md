@@ -1,46 +1,131 @@
-# Café Origen: analítica de ventas
+# Café Origen — Motor de analítica de ventas v1.0
 
-## ¿Qué es este proyecto?
+## Descripción
 
-Es un ejercicio de JavaScript que analiza una muestra de ventas de Café Origen. Incluye cálculos con ciclos y métodos de arreglos, agrupaciones por ciudad y producto, rankings y un reporte legible en consola.
+Café Origen es un proyecto desarrollado en JavaScript y Node.js para analizar información de ventas de un negocio de café.
 
-## Cómo ejecutarlo
+El sistema procesa datos reales o ventas generadas automáticamente y presenta un reporte en consola con indicadores comerciales, agrupaciones, frecuencias y recomendaciones.
 
-Se requiere Node.js. Desde la carpeta raíz del proyecto ejecuta:
+La versión 1.0 integra algoritmos optimizados y estructuras de datos como `Set` y `Map`, además de técnicas como ventana deslizante y dos punteros.
+
+## Requisitos
+
+- Node.js instalado.
+- Terminal o consola.
+- Proyecto descargado o clonado.
+
+## Cómo ejecutar el proyecto
+
+Desde la carpeta raíz:
+
+**1. Reporte con los datos reales del Día 1**
 
 ```bash
 node src/reporte.js
 ```
 
-Para comparar las versiones con ciclos y métodos:
+**2. Reporte con 10.000 ventas generadas**
 
 ```bash
-node src/verificar.js
+node src/reporte.js 10000
 ```
 
-Para comprobar los casos de ciudad duplicada y fecha sin ventas:
+**3. Reporte con 100.000 ventas generadas**
 
 ```bash
-node src/verificarErrores.js
+node src/reporte.js 100000
 ```
+
+Puedes cambiar el número para generar otra cantidad de ventas.
 
 ## ¿Qué preguntas responde?
 
-- ¿Cuál es el total vendido y cuántas unidades se vendieron?
-- ¿Cuál fue la venta individual de mayor valor y cuál es el ticket promedio por compra?
+El reporte permite consultar:
+
+- ¿Cuánto dinero se vendió en total?
+- ¿Cuántas unidades se vendieron?
+- ¿Cuál fue el ticket promedio?
+- ¿Cuál fue la venta individual de mayor valor?
 - ¿Cuánto se vendió en cada ciudad?
-- ¿Cuántas unidades se vendieron de cada producto?
-- ¿Qué tres productos generaron más dinero?
-- ¿Qué resultados se obtienen para un día con ventas y para un día sin ventas?
+- ¿Cuáles son los tres productos que más dinero generaron?
+- ¿Qué clientes realizaron compras recurrentes?
+- ¿Cuál es el producto estrella de cada ciudad?
+- ¿Qué dos productos pueden formar un combo de regalo de $87.000?
+- ¿Cuál es el primer cliente que puede recibir un cupón por compra única?
+- ¿Cuál fue la mejor semana de ventas de septiembre?
+- ¿Qué dos productos se acercan más a un presupuesto sin superarlo?
 
-Los cálculos consideran válidos los registros con `cantidad > 0`. Las ciudades se normalizan para juntar diferencias de mayúsculas y espacios sobrantes.
+## Funcionalidades principales
 
+| Funcionalidad | Estrategia utilizada |
+|---|---|
+| Indicadores generales | Recorridos y acumuladores |
+| Agrupación por ciudad | Acumulación en objetos |
+| Clientes recurrentes | `Set` y `Map` |
+| Combo de regalo | Búsqueda de complementos con `Map` |
+| Producto estrella | Mapas anidados y conteo de frecuencias |
+| Primer cliente único | Conteo de frecuencias con `Map` |
+| Mejor semana | Ventana deslizante |
+| Presupuesto de productos | Ordenamiento y dos punteros |
 
-## Tiempo, memoria y cadena de metodos
-| Versión | Recorridos | Arreglos nuevos | Tiempo | Espacio adicional |
-|---|---|---:|---|---|
-| `totalCiudadCadena` | `map` y `filter` recorren las `n` ventas. El segundo `map` y `reduce` recorren las `m` ventas filtradas. Si todas coinciden, son cuatro recorridos de tamaño `n`. | 3 | **O(n)** | **O(n)** |
-| `totalCiudadUnaPasada` | Un recorrido de las `n` ventas. | 0 | **O(n)** | **O(1)** |
+## Estructura del proyecto
 
-Ambas funciones son O(n) en tiempo porque el número de operaciones crece proporcionalmente a la cantidad de ventas. `totalCiudadCadena` puede recorrer el arreglo hasta cuatro veces, por lo que su tiempo se puede representar como `4n`. `totalCiudadUnaPasada` lo recorre una vez, así que se representa como `n`. En notación Big O se eliminan las constantes: tanto `4n` como `n` se simplifican a **O(n)**. La versión de una pasada hace menos trabajo, pero las dos tienen el mismo orden de crecimiento.
+```text
+cafe-origen-analitica/
+│
+├── src/
+│   ├── analitica.js
+│   ├── catalogo.js
+│   ├── compararVersiones.js
+│   ├── datos.js
+│   ├── explorar.js
+│   ├── generador.js
+│   ├── medir.js
+│   ├── medirRecurrentes.js
+│   ├── medirReportes.js
+│   ├── probarAnalitica.js
+│   ├── reporte.js
+│   ├── Reto10_S1.js
+│   ├── Reto11_S1.js
+│   ├── verificar.js
+│   └── verificarErrores.js
+│
+├── bitacora.md
+├── README.md
+└── RENDIMIENTO.md
+```
 
+### Archivos principales
+
+- `analitica.js`: contiene las funciones de cálculo, agrupación y optimización.
+- `datos.js`: contiene las ventas reales del ejercicio.
+- `catalogo.js`: contiene los productos y sus precios.
+- `generador.js`: genera ventas aleatorias según la cantidad solicitada.
+- `reporte.js`: integra las funciones y presenta el reporte final.
+- `compararVersiones.js`: compara versiones de algoritmos.
+- `medir.js`, `medirRecurrentes.js` y `medirReportes.js`: realizan mediciones de rendimiento.
+- `verificar.js` y `verificarErrores.js`: ejecutan comprobaciones.
+- `Reto10_S1.js` y `Reto11_S1.js`: contienen pruebas de los retos correspondientes.
+- `bitacora.md`: registra el proceso de aprendizaje y resolución de los retos.
+- `RENDIMIENTO.md`: documenta las complejidades y mediciones.
+
+## Rendimiento y optimización
+
+Durante el desarrollo se compararon soluciones de fuerza bruta con alternativas optimizadas.
+
+Se aplicaron estructuras `Set` y `Map` para reducir búsquedas repetidas, ventana deslizante para reutilizar cálculos y dos punteros para encontrar combinaciones de productos.
+
+Las mediciones y el análisis de complejidad se encuentran en `RENDIMIENTO.md`.
+
+## Criterios de los datos
+
+- Se consideran válidas las ventas con `cantidad > 0`.
+- Las ciudades se normalizan para evitar duplicados por mayúsculas o espacios.
+- El reporte puede ejecutarse con los datos reales o con datos generados.
+- Las ventas generadas son aleatorias, por lo que sus resultados pueden cambiar entre ejecuciones.
+
+## Versión
+
+**Café Origen — Analítica de ventas v1.0**
+
+Proyecto desarrollado como parte de los retos de algoritmia de la semana.

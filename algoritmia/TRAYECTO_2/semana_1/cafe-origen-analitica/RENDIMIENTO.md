@@ -75,3 +75,33 @@ El criterio fue priorizar primero el crecimiento del tiempo en el peor caso, lue
 La función de mayor riesgo es `clientesRecurrentes`. En los ciclos anidados se comparan ventas por pares; cuando dos clientes coinciden, `recurrentes.includes(...)` vuelve a recorrer la lista de clientes recurrentes para revisar si ya se guardó ese cliente. Ese trabajo de búsqueda se repite.
 
 La mejora que propongo es guardar los clientes ya vistos en un `Set` y guardar aparte los recurrentes en otro `Set`. Al visitar cada venta, se consulta si su cliente ya apareció: si sí, se agrega al conjunto de recurrentes; si no, se marca como visto. Así no se comparan todos los pares ni se vuelve a buscar en una lista. La idea sería recorrer las ventas una vez, con memoria proporcional a la cantidad de clientes. Por ahora solo documento el plan; no cambio la función.
+
+## Comparación del tiempo total de los reportes v0.1 y v1.0
+
+Se midió el tiempo total de ejecución de ambos reportes con 10.000 y
+100.000 ventas generadas. Para reducir el efecto de variaciones puntuales,
+se realizaron cinco mediciones y se tomó la mediana.
+
+| Ventas | Versión | Mediana | Muestras |
+|---:|---|---:|---|
+| 10.000 | v0.1 | 58,823 ms | 60,139; 58,823; 54,485; 58,987; 55,797 |
+| 10.000 | v1.0 | 63,198 ms | 67,527; 63,198; 65,670; 60,263; 57,710 |
+| 100.000 | v0.1 | 151,934 ms | 151,934; 137,819; 159,061; 255,933; 144,521 |
+| 100.000 | v1.0 | 174,522 ms | 190,972; 174,522; 171,492; 176,680; 163,278 |
+
+### Análisis
+
+- Con 10.000 ventas, v1.0 tardó aproximadamente un 7,4 % más que v0.1.
+- Con 100.000 ventas, v1.0 tardó aproximadamente un 14,9 % más.
+- La versión 1.0 realiza más análisis: clientes recurrentes, productos estrella,
+  combos, cupones, mejor semana y presupuesto, entre otros.
+- Por tanto, el tiempo adicional no se debe interpretar automáticamente como
+  una regresión de las funciones optimizadas: el reporte nuevo ejecuta más trabajo.
+
+**Conclusión:** las mediciones individuales permiten comprobar mejoras en
+algoritmos concretos, pero el tiempo total también depende de cuántas
+operaciones y análisis ejecuta el reporte. La v1.0 ofrece más información
+a cambio de un mayor tiempo total en estas pruebas.
+
+Las mediciones son orientativas y pueden variar según el equipo, Node.js
+y los datos generados.

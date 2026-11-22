@@ -306,3 +306,331 @@ Voy a dejar `totalCiudadUnaPasada`. La cadena de métodos me parece más fácil 
 ## Revisión del informe
 - **Observación:** Los tiempos pueden cambiar según el computador; sería bueno aclarar que son aproximados.
 - **Respuesta:** De acuerdo. En el informe indiqué que las mediciones son orientativas y pueden variar en otro equipo.
+
+### Resultado de la versión inicial
+
+Se ejecutó la función `clientesRecurrentes(ventas)` con los datos del proyecto.
+
+Resultado obtenido:
+- C01
+- C02
+- C03
+
+La función identifica correctamente los clientes recurrentes. Sin embargo, utiliza dos ciclos `for` y el método `includes()`, lo que genera un mayor costo de tiempo al trabajar con grandes cantidades de ventas.
+
+**Objetivo:** optimizar esta función utilizando `Set` para reducir las búsquedas repetidas.
+
+## Reto 9: Clientes recurrentes en tiempo lineal
+
+### Entender el problema
+
+**Entrada:**
+Un arreglo llamado `ventas`, donde cada elemento representa una venta y contiene un cliente identificado por su código.
+
+**Salida:**
+Un arreglo con los códigos de los clientes que aparecen más de una vez.
+
+**Restricciones:**
+- Puede haber hasta 100.000 ventas.
+- Un cliente puede aparecer varias veces.
+- Cada cliente debe aparecer una sola vez en el resultado.
+- La solución debe ser eficiente y buscar un tiempo de ejecución lineal.
+
+## Ejemplos y casos borde
+
+**Ejemplo normal:**
+
+Entrada:
+`["C01", "C02", "C01", "C03", "C02"]`
+
+Salida esperada:
+`["C01", "C02"]`
+
+**Casos borde:**
+
+- Arreglo vacío: `[]` → resultado `[]`.
+- Un solo cliente: `["C01"]` → resultado `[]`.
+- Ningún cliente repetido: `["C01", "C02", "C03"]` → resultado `[]`.
+- Todos los clientes repetidos: `["C01", "C01", "C02", "C02"]` → resultado `["C01", "C02"]`.
+- Un cliente aparece varias veces: `["C01", "C01", "C01"]` → resultado `["C01"]`.
+
+### Solución de fuerza bruta
+
+La solución actual utiliza dos ciclos `for` para comparar cada cliente con los siguientes clientes del arreglo.
+
+Además, utiliza `includes()` para verificar si el cliente ya fue agregado a la lista de recurrentes.
+
+**Complejidad temporal:** O(n³) en el peor caso, debido a las comparaciones y búsquedas repetidas con `includes()`.
+
+**Complejidad espacial:** O(n), porque se almacena una lista de clientes recurrentes.
+
+**Problema identificado:**
+Se realizan muchas comparaciones innecesarias. Esto hace que el rendimiento disminuya cuando aumenta la cantidad de ventas.
+
+### Idea de optimización
+
+Utilizaremos dos estructuras `Set`:
+
+- `vistos`: almacena los clientes que ya encontramos.
+- `recurrentes`: almacena los clientes que aparecen más de una vez.
+
+**Funcionamiento:**
+
+1. Recorreremos las ventas una sola vez.
+2. Si el cliente ya está en `vistos`, lo agregamos a `recurrentes`.
+3. Si todavía no está en `vistos`, lo agregamos allí.
+4. Al finalizar, convertimos `recurrentes` en un arreglo.
+
+**Complejidad temporal esperada:** O(n), porque recorremos las ventas una sola vez y las búsquedas en `Set` tienen un costo promedio O(1).
+
+**Complejidad espacial:** O(n), porque almacenamos los clientes en dos conjuntos.
+
+### Implementación y pruebas de la optimización
+
+Se implementó la función `clientesRecurrentesSet(ventas)` utilizando dos estructuras Set:
+
+- `vistos`: almacena los clientes encontrados.
+- `recurrentes`: almacena los clientes que aparecen más de una vez.
+
+**Resultados de las pruebas:**
+
+| Prueba | Resultado |
+|---|---|
+| Ventas originales | C01, C02, C03 |
+| Arreglo vacío | [] |
+| Un solo cliente | [] |
+| Clientes sin repetir | [] |
+| Todos los clientes repetidos | C01, C02 |
+
+Todas las pruebas fueron exitosas. La nueva función devuelve los resultados esperados.
+
+### Implementación de comprasPorCliente con Map
+
+Se implementó `comprasPorCliente(ventas)` utilizando un Map para almacenar cada cliente y la cantidad de compras realizadas.
+
+**Funcionamiento:**
+- Se utiliza el código del cliente como clave.
+- Se almacena la cantidad de compras como valor.
+- Cada aparición incrementa el contador.
+- Al finalizar, se obtienen los clientes cuyo contador es mayor que 1.
+
+### Verificación de las tres versiones
+
+Se compararon las funciones:
+- `clientesRecurrentes()` (original).
+- `clientesRecurrentesSet()` (optimizada con Set).
+- `comprasPorCliente()` (implementada con Map).
+
+**Con los datos del Día 1:**
+
+Las tres funciones devolvieron C01, C02 y C03.
+
+**Con 5.000 ventas generadas:**
+
+| Versión | Clientes recurrentes |
+|---|---:|
+| Original | 1319 |
+| Set | 1319 |
+| Map | 1319 |
+
+La comparación de los resultados ordenados devolvió `true`.
+
+**Conclusión:** las tres implementaciones identifican los mismos clientes recurrentes con ambos conjuntos de datos.
+
+### Medición de rendimiento
+
+Se midieron las tres versiones utilizando 1.000, 10.000 y 100.000 ventas generadas.
+
+| Ventas | Original (ms) | Set (ms) | Map (ms) |
+|---|---:|---:|---:|
+| 1.000 | 5.85 | 0.568 | 0.471 |
+| 10.000 | 429.822 | 3.302 | 2.17 |
+| 100.000 | No medida | 33.913 | 19 |
+
+La versión original solamente se midió hasta 10.000 ventas para evitar tiempos de ejecución excesivos.
+
+**Conclusión:**
+
+Las versiones Set y Map presentan un rendimiento considerablemente superior y cumplen el objetivo de procesar 100.000 ventas en menos de un segundo.
+
+### Intercambio entre tiempo y memoria
+
+La optimización reduce el tiempo de ejecución, pero utiliza memoria adicional para almacenar información de los clientes.
+
+- Set utiliza dos conjuntos: uno para los clientes encontrados y otro para los recurrentes.
+- Map almacena cada cliente junto con la cantidad de compras realizadas.
+
+Ambas soluciones tienen una complejidad temporal promedio O(n) y una complejidad espacial O(n).
+
+**Conclusión:** utilizamos más memoria para evitar comparaciones repetidas y conseguir una búsqueda más rápida. Es un intercambio favorable cuando necesitamos procesar grandes cantidades de ventas.
+
+### Combo de regalo
+
+**Fuerza bruta:**
+Se recorren todos los pares de productos para encontrar dos precios
+que sumen el valor solicitado.
+
+Complejidad temporal: O(n²).
+Complejidad espacial: O(1).
+
+**Versión optimizada:**
+Se utiliza un Map para guardar los precios recorridos.
+Para cada producto se calcula el complemento (valor - precio)
+y se consulta si ya existe en el Map.
+
+Complejidad temporal promedio: O(n).
+Complejidad espacial: O(n).
+
+**Traza para 87.000:**
+- 26.000: busca 61.000. No existe.
+- 42.000: busca 45.000. No existe.
+- 45.000: busca 42.000. Lo encuentra.
+
+Resultado: Origen Huila 500 g + Origen Sierra 500 g.
+
+### Complejidad de las funciones
+
+| Función | Tiempo | Espacio |
+|---|---|---|
+| comboRegalo (fuerza bruta) | O(n²) | O(1) |
+| comboRegaloMap | O(n) promedio | O(n) |
+| productoEstrellaPorCiudad | O(n) promedio | O(n) |
+| primerClienteUnico | O(n) promedio | O(n) |
+
+**Explicación:**
+
+- comboRegalo compara todos los pares posibles.
+- comboRegaloMap utiliza un Map para buscar complementos.
+- productoEstrellaPorCiudad cuenta las apariciones de cada producto por ciudad.
+- primerClienteUnico cuenta las compras por cliente y luego recorre las ventas para encontrar al primero que aparece una sola vez.
+
+### Combo de regalo
+- `comboRegalo()`: prueba todos los pares posibles.
+- Complejidad: O(n²) tiempo y O(1) espacio.
+- `comboRegaloMap()`: utiliza un Map para buscar complementos.
+- Complejidad: O(n) tiempo promedio y O(n) espacio.
+
+**Traza para 87.000:**
+- 26.000 → busca 61.000: no existe.
+- 42.000 → busca 45.000: no existe.
+- 45.000 → busca 42.000: encontrado.
+- Resultado: Huila 500 g + Sierra 500 g.
+
+### Producto estrella
+- `productoEstrellaPorCiudad()`: utiliza un Map para contar productos por ciudad.
+- Complejidad: O(n) tiempo promedio y O(n) espacio.
+
+### Primer cliente único
+- `primerClienteUnico()`: utiliza dos recorridos y un Map para encontrar el primer cliente con una sola compra.
+- Complejidad: O(n) tiempo promedio y O(n) espacio.
+
+### Pruebas
+- $87.000: combinación encontrada.
+- $61.000: combinación encontrada.
+- $50.000: sin combinación.
+- Productos estrella: resultados correctos.
+- Primer cliente único: C04.
+
+**Resultado:** Todas las pruebas fueron superadas correctamente.
+
+## La mejor racha y el presupuesto exacto
+
+### Mejor semana de ventas
+
+- `mejorSemanaBruta`: suma desde cero cada bloque de días.
+  - Tiempo: O(n * k).
+  - Espacio: O(1).
+
+- `mejorSemana`: utiliza ventana deslizante, sumando el día que entra y restando el que sale.
+  - Tiempo: O(n).
+  - Espacio: O(1).
+
+### Primeras tres posiciones de la ventana (k = 7)
+
+| Ventana | Días incluidos | Total |
+|---|---|---:|
+| 1 | 1 al 7 | 3230 |
+| 2 | 2 al 8 | 3210 |
+| 3 | 3 al 9 | 3090 |
+
+En cada movimiento entra un día nuevo y sale el día anterior de la ventana.
+
+
+### Comprobaciones y resultados
+
+**Ventana deslizante:**
+- Septiembre: mejor semana desde el día 24, con 3.670 (miles de pesos).
+- Primeras tres ventanas: 3.230, 3.210 y 3.090.
+- Las dos versiones coincidieron con 100.000 días.
+
+**Rendimiento:**
+- Fuerza bruta: 2.248 ms.
+- Ventana deslizante: 0.520 ms.
+
+**Dos punteros:**
+- Presupuesto: $87.000.
+- Productos: Huila 500 g + Sierra 500 g.
+- Total: $87.000.
+
+**Complejidad de `parMasCercano`:**
+- Ordenamiento: O(n log n).
+- Búsqueda: O(n).
+- Complejidad total: O(n log n).
+
+**Resultado:** Todas las comprobaciones fueron superadas.
+
+### Pruebas adicionales de presupuesto
+
+- $100.000: combinación encontrada.
+- $140.000: combinación encontrada.
+- $40.000: sin solución.
+
+**Traza para $100.000:**
+
+Precios ordenados: 18.000, 26.000, 35.000, 42.000, 45.000, 79.000, 95.000, 120.000.
+
+| Izquierda | Derecha | Suma | Acción |
+|---:|---:|---:|---|
+| 18.000 | 120.000 | 138.000 | Mover derecha |
+| 18.000 | 95.000 | 113.000 | Mover derecha |
+| 18.000 | 79.000 | 97.000 | Guardar par y mover izquierda |
+| 26.000 | 79.000 | 105.000 | Mover derecha |
+| 26.000 | 45.000 | 71.000 | Guardar par y mover izquierda |
+| 35.000 | 45.000 | 80.000 | Guardar par y mover izquierda |
+| 42.000 | 45.000 | 87.000 | Guardar par y mover izquierda |
+
+Mejor combinación: 18.000 + 79.000 = 97.000.
+
+### Complejidad general
+
+| Función | Tiempo | Espacio |
+|---|---|---|
+| mejorSemanaBruta | O(n × k) | O(1) |
+| mejorSemana | O(n) | O(1) |
+| parMasCercano (ordenamiento incluido) | O(n log n) | O(n) |
+
+El ordenamiento cuesta O(n log n) y el recorrido con dos punteros O(n). Por eso la complejidad total es O(n log n).
+
+**Resultados de presupuestos:**
+- $100.000 → mejor suma: $97.000.
+- $140.000 → mejor suma: $140.000.
+- $40.000 → sin combinación (`null`).
+
+**Conclusión:** La técnica de dos punteros encuentra la mejor combinación sin superar el presupuesto, después de ordenar los precios. Todas las pruebas fueron superadas.
+
+### Comparación de rendimiento v0.1 vs v1.0
+
+Se compararon las funciones `totalVendido()` y `totalVendidoM()` con diferentes cantidades de ventas.
+
+| Ventas | v0.1 | v1.0 |
+|---:|---:|---:|
+| 1.000 | 0.210 ms | 0.176 ms |
+| 10.000 | 0.952 ms | 1.548 ms |
+| 100.000 | 14.888 ms | 3.925 ms |
+
+**Análisis:**
+- Con 1.000 ventas, la versión optimizada fue ligeramente más rápida.
+- Con 10.000 ventas, la versión original obtuvo un mejor tiempo.
+- Con 100.000 ventas, la versión optimizada fue aproximadamente 3,8 veces más rápida.
+
+**Conclusión:** Los resultados muestran que el rendimiento depende del volumen de datos y de la implementación utilizada. Es importante medir cada función antes de determinar cuál versión es más eficiente.
