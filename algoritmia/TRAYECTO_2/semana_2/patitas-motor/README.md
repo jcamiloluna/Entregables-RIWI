@@ -1,1 +1,0 @@
-### BITACORA SEMANA 2

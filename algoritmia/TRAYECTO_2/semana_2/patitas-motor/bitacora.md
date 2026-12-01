@@ -239,3 +239,99 @@ Porque gracias a que guardamos la propiedad `this.cola`, vamos directo al últim
 - [ ] Implementar `agregarAlInicio(dato)` en O(1) (recordando manejar también el caso de lista vacía actualizando `cabeza` y `cola`).
 - [ ] Implementar `mostrar()` usando un ciclo `while` con variable auxiliar `actual` para recorrer e imprimir todos los nodos desde `cabeza` hasta `null`.
 - [ ] Probar ambos métodos desde un archivo en `pruebas/` verificando casos borde (lista vacía, un nodo, varios nodos).
+
+## MiniReto 3 · Búsqueda en la lista
+
+- **Prompts utilizados:** *"Implementa `buscar(condicion)`, que devuelva el primer dato que cumple una función de condición, o `null` si no existe."* → *"@ListaEnlazada.js"*
+- **Recorrido de referencias:**
+
+```
+cabeza → [ dato 1 | ● ] → [ dato 2 | ● ] → [ dato 3 | null ]
+             ↑                 ↑
+          actual            actual
+```
+
+- **Cómo funciona y qué se aprendió:**
+  - `actual` comienza en `this.cabeza` y avanza mediante `actual.siguiente`.
+  - En cada nodo, `condicion(actual.dato)` recibe el dato. Si la condición se cumple, `buscar` retorna ese dato inmediatamente; si termina el recorrido sin encontrarlo, retorna `null`.
+  - La búsqueda toma `O(n)` tiempo en el peor caso porque puede visitar todos los nodos y `O(1)` espacio adicional porque solo usa una referencia de recorrido.
+
+### Inserción después del primer nodo que cumple una condición
+
+- **Prompts utilizados:** *"Implementa insertarDespuesDe(condicion, dato), que inserte un nuevo nodo después del primer nodo que cumpla la condición. Si el nodo encontrado es la cola, actualiza la cola."*
+- **Cómo funciona y qué se aprendió:**
+  - El método recorre desde `this.cabeza` y evalúa cada nodo con `condicion(actual.dato)`.
+  - Al encontrar el primer resultado, conecta primero el nodo nuevo con el siguiente nodo actual y luego conecta `actual` con el nuevo. Así se conserva el resto de la lista.
+  - Si `actual` era `this.cola`, la cola pasa a ser el nuevo nodo. El tamaño aumenta en uno y el método termina para no insertar después de otra coincidencia.
+  - La operación toma `O(n)` tiempo en el peor caso por la búsqueda y `O(1)` espacio adicional (sin contar el nuevo nodo).
+
+### Diagramas previos: eliminar el primer nodo que cumple una condición
+
+#### Caso 1 · Eliminar la cabeza
+
+```
+ANTES:
+cabeza → [ A | ● ] → [ B | ● ] → [ C | null ]
+          eliminar
+
+DESPUÉS:
+cabeza ─────────────────→ [ B | ● ] → [ C | null ]
+```
+
+La referencia `cabeza` debe pasar al nodo que seguía al nodo eliminado.
+
+#### Caso 2 · Eliminar un nodo intermedio
+
+```
+ANTES:
+cabeza → [ A | ● ] → [ B | ● ] → [ C | null ]
+                     eliminar
+
+DESPUÉS:
+cabeza → [ A | ─────────────────→ [ C | null ]
+```
+
+El nodo anterior (`A`) debe apuntar al nodo que seguía al eliminado (`C`).
+
+#### Caso 3 · Eliminar la cola
+
+```
+ANTES:
+cabeza → [ A | ● ] → [ B | ● ] → [ C | null ]
+                                  eliminar
+                           cola ─────┘
+
+DESPUÉS:
+cabeza → [ A | ● ] → [ B | null ]
+                     cola ───┘
+```
+
+El nodo anterior a la cola pasa a ser la nueva `cola`, y su propiedad `siguiente` debe quedar en `null`.
+
+### Eliminación del primer nodo que cumple una condición
+
+- **Prompts utilizados:** *"Implementa `eliminar(condicion)`, que elimine el primer nodo que cumpla la condición y devuelva el dato eliminado. Dibuja antes en la bitácora los tres casos: eliminar la cabeza, eliminar un nodo intermedio y eliminar la cola."*
+- **Cómo funciona y qué se aprendió:**
+  - `actual` recorre los nodos y `anterior` conserva el nodo previo. Si `anterior === null`, se encontró la cabeza; de lo contrario, se reconecta `anterior.siguiente` con `actual.siguiente`.
+  - Antes de reconectar, el dato se guarda para devolverlo. Al eliminar la cola, `anterior` pasa a ser la cola y ya apunta a `null`. Si se elimina el único nodo, tanto `cabeza` como `cola` quedan en `null`.
+  - Cada eliminación exitosa disminuye `tamanio` y retorna el dato eliminado. Si no se encuentra la condición (incluida una lista vacía), retorna `null` sin modificar la lista.
+  - El peor caso cuesta `O(n)` tiempo porque puede recorrer toda la lista. Eliminar la cola también cuesta `O(n)`: aunque se conozca la cola, en una lista simplemente enlazada se debe recorrer desde la cabeza para encontrar el nodo anterior. Usa `O(1)` espacio adicional.
+
+### Pruebas de casos borde y complejidad de operaciones
+
+- **Prompts utilizados:** *"Escribe pruebas para estos casos borde: eliminar en una lista vacía, eliminar el único nodo, eliminar la cabeza, eliminar la cola, eliminar algo que no existe e insertar después de la cola. Verifica después de cada prueba que `cabeza`, `cola` y `tamanio` son correctos."* → *"revisa. por fa. y por ultimo Escribe en la bitácora la complejidad de cada operación y explica por qué eliminar la cola en una lista simplemente enlazada requiere recorrerla"*
+- **Verificación:** Se ejecutó `node pruebas/lista.js`. Las seis pruebas de eliminación e inserción terminaron con `Prueba superada`. Cada una comprueba los datos relevantes de `cabeza`, `cola` y `tamanio`; los casos de cola también comprueban que `cola.siguiente === null`.
+
+| Operación | Tiempo | Espacio adicional |
+|---|---:|---:|
+| `agregarAlInicio` | `O(1)` | `O(1)` |
+| `agregarAlFinal` | `O(1)` | `O(1)` |
+| `recorrer` | `O(n)` | `O(1)` |
+| `aArreglo` | `O(n)` | `O(n)` por el arreglo que retorna |
+| `estaVacia` | `O(1)` | `O(1)` |
+| `obtenerTamanio` | `O(1)` | `O(1)` |
+| `buscar` | `O(n)` | `O(1)` |
+| `insertarDespuesDe` | `O(n)` | `O(1)` adicional, más el nuevo nodo |
+| `eliminar` | `O(n)` | `O(1)` |
+
+`agregarAlFinal` es `O(1)` porque la lista conserva una referencia directa a `cola`, así que no recorre los nodos para añadir uno. En cambio, `eliminar` la cola requiere `O(n)`: la lista es simplemente enlazada y cada nodo solo conoce al siguiente. Aunque `cola` identifica el último nodo, no permite saber cuál es su anterior. Por eso se debe empezar en `cabeza` y recorrer hasta encontrar el nodo cuyo `siguiente` es `cola`; ese nodo se convierte en la nueva cola.
