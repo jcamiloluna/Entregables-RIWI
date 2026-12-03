@@ -456,4 +456,280 @@ Porque el descuento se aplica varias veces durante el recorrido recursivo. Esto 
 
 **Solución:** separar las responsabilidades. Primero, una función auxiliar (`sumarPrecios`) recorre todas las categorías y suma los precios. Después, `precioPaquete` recibe ese subtotal y aplica el descuento una sola vez, al finalizar el recorrido.
 
+### Prueba de recursión con 100.000 atenciones
 
+Se creó una lista enlazada con 100.000 atenciones y se ejecutó el método `tamanioRecursivo()`.
+
+**Resultado obtenido:**
+
+- Atenciones creadas: 100.000.
+- Error: `RangeError`.
+- Mensaje: `Maximum call stack size exceeded`.
+
+**Análisis:**
+
+La prueba demuestra que la recursión tiene un límite práctico de profundidad. Cada llamada a `_contarNodos()` genera una nueva llamada que permanece pendiente en la pila hasta que se alcanza el caso base.
+
+Al intentar procesar 100.000 nodos, JavaScript supera el límite de llamadas permitido y genera un error.
+
+La complejidad espacial de esta implementación recursiva es **O(n)**, porque puede necesitar una llamada pendiente por cada nodo.
+
+En comparación, una versión iterativa puede recorrer los mismos 100.000 nodos utilizando una variable auxiliar, con complejidad espacial **O(1)**.
+
+**Conclusión:** La recursión permite escribir soluciones claras y elegantes, pero para listas muy grandes puede provocar un desbordamiento de la pila de llamadas. En estos casos, la versión iterativa resulta más adecuada.
+
+## Comparación de complejidad: versiones iterativas y recursivas
+
+En esta tabla se comparan las operaciones del historial clínico según su complejidad de tiempo y memoria.
+
+| Operación | Versión | Tiempo | Memoria auxiliar |
+|---|---|---:|---:|
+| Contar nodos | Iterativa (`obtenerTamanio`) | O(1) | O(1) |
+| Contar nodos | Recursiva (`tamanioRecursivo`) | O(n) | O(n) |
+| Sumar costos | Iterativa | O(n) | O(1) |
+| Sumar costos | Recursiva (`costoTotalRecursivo`) | O(n) | O(n) |
+| Buscar atención | Iterativa (`buscar`) | O(n) | O(1) |
+| Buscar atención | Recursiva (`buscarRecursivo`) | O(n) | O(n) |
+| Imprimir al revés | Iterativa (con pila auxiliar) | O(n) | O(n) |
+| Imprimir al revés | Recursiva (`imprimirAlReves`) | O(n) | O(n) |
+
+**Nota:** n representa la cantidad de nodos de la lista. La búsqueda puede terminar antes si encuentra el elemento, pero en el peor caso recorre toda la lista.
+
+El método `obtenerTamanio()` aprovecha el atributo `this.tamanio`, que se actualiza cuando se agregan o eliminan nodos. Por eso obtiene el tamaño en O(1), sin recorrer la lista.
+
+Las versiones recursivas necesitan memoria adicional en la pila de llamadas. En cambio, las versiones iterativas de búsqueda y suma utilizan variables auxiliares, sin crear una llamada nueva por cada nodo.
+
+## 2. Decisión: versiones oficiales del motor
+
+| Operación | Versión oficial | Justificación |
+|---|---|---|
+| Contar nodos | Iterativa (`obtenerTamanio`) | Es O(1), porque utiliza el contador almacenado. Es más eficiente que recorrer la lista recursivamente. |
+| Sumar costos | Iterativa | Recorre todos los nodos con O(1) de memoria auxiliar y evita desbordamientos de pila. |
+| Buscar atención | Iterativa | Tiene O(1) de memoria auxiliar y permite recorrer listas grandes sin acumular llamadas recursivas. |
+| Imprimir al revés | Recursiva para el ejercicio; iterativa si se necesita procesar listas grandes | La recursión es sencilla, pero utiliza O(n) de pila. Una versión iterativa también necesita O(n) de memoria si utiliza una pila auxiliar. |
+
+### Justificación general
+
+Se decidió priorizar las versiones iterativas en las operaciones principales del motor porque ofrecen un mejor control del consumo de memoria y evitan el límite de profundidad de las llamadas recursivas.
+
+La prueba con 100.000 atenciones confirmó que `tamanioRecursivo()` puede generar un `RangeError: Maximum call stack size exceeded`.
+
+Las implementaciones recursivas se conservan para demostrar el funcionamiento de la recursión y comparar sus ventajas y limitaciones.
+
+## Trazado de Merge Sort con años
+
+**Arreglo original:**
+
+`[2006, 1967, 2004, 1924, 1999, 2007, 1988, 2002]`
+
+### 1. Árbol de divisiones
+
+```text
+                  [2006, 1967, 2004, 1924, 1999, 2007, 1988, 2002]
+                                    /                 \
+                 [2006, 1967, 2004, 1924]       [1999, 2007, 1988, 2002]
+                       /        \                    /        \
+              [2006, 1967]  [2004, 1924]      [1999, 2007]  [1988, 2002]
+                 /    \        /    \            /    \        /    \
+              [2006] [1967] [2004] [1924]    [1999] [2007] [1988] [2002]
+```
+
+Se divide el arreglo por la mitad hasta obtener ocho arreglos de un solo elemento.
+
+### 2. Árbol de mezclas
+
+Ahora se combinan los elementos ordenándolos de menor a mayor.
+
+```text
+              [1967, 2006]       [1924, 2004]       [1999, 2007]       [1988, 2002]
+                    \                  /                  \                  /
+                 [1967, 2006]         [1924, 2004]       [1999, 2007]       [1988, 2002]
+                         \              /                       \              /
+                 [1924, 1967, 2004, 2006]              [1988, 1999, 2002, 2007]
+                                  \                            /
+                         [1924, 1967, 1988, 1999, 2002, 2004, 2006, 2007]
+```
+
+### 3. Resultado final
+
+`[1924, 1967, 1988, 1999, 2002, 2004, 2006, 2007]`
+
+### Análisis
+
+Merge Sort divide el arreglo repetidamente en dos mitades y después combina las partes de manera ordenada.
+
+Para ocho elementos se realizan tres niveles de divisiones hasta llegar a elementos individuales.
+
+La combinación permite ordenar los datos sin importar cómo estaban organizados originalmente.
+
+El algoritmo tiene una complejidad temporal de **O(n log n)**, porque divide el problema en niveles logarítmicos y procesa todos los elementos en cada nivel.
+
+### Experimento: complejidad y estabilidad de Merge Sort
+
+**1. Conteo de comparaciones**
+
+Realicé pruebas con 1.000, 10.000 y 100.000 libros para comparar las operaciones reales de Merge Sort con la referencia matemática \(n \cdot \log_2(n)\).
+
+| Cantidad de libros | Comparaciones reales | Referencia n · log₂(n) |
+|---:|---:|---:|
+| 1.000 | 8.395 | 9.966 |
+| 10.000 | 116.292 | 132.877 |
+| 100.000 | 1.493.143 | 1.660.964 |
+
+**Conclusión:** Los resultados muestran que las comparaciones crecen aproximadamente siguiendo \(O(n \log n)\). Al aumentar diez veces la cantidad de libros, las comparaciones aumentan aproximadamente entre trece y catorce veces. Esto confirma que Merge Sort es adecuado para ordenar catálogos grandes, porque evita el crecimiento cuadrático de algoritmos más lentos.
+
+**2. Experimento de estabilidad**
+
+Repetí el experimento de estabilidad utilizando cinco libros:
+
+- Libro A: 2000
+- Libro B: 1995
+- Libro C: 2000
+- Libro D: 1990
+- Libro E: 2000
+
+Después de ordenar por año, los libros del año 2000 conservaron el orden original: Libro A, Libro C y Libro E.
+
+**Conclusión:** Merge Sort es un algoritmo estable en nuestra implementación. Esto se debe a que, cuando dos elementos tienen el mismo valor, la función `mezclar()` selecciona primero el elemento de la lista izquierda mediante la condición `comparar(...) <= 0`.
+
+**Conclusión general:** Merge Sort ofrece una complejidad temporal de \(O(n \log n)\) y conserva el orden relativo de los elementos iguales. Por estas características es una buena opción para organizar catálogos grandes de libros o servicios.
+
+### Laboratorio: comparación de algoritmos de ordenamiento
+
+**Objetivo:** Incorporar Merge Sort al laboratorio y comparar su rendimiento frente a tres algoritmos básicos utilizando 4.000 libros.
+
+**1. Algoritmos implementados**
+
+- **Merge Sort:** divide el arreglo en partes y después las combina ordenadamente.
+- **Bubble Sort:** compara elementos vecinos e intercambia los que están fuera de orden.
+- **Selection Sort:** busca el elemento menor y lo coloca en su posición correspondiente.
+- **Insertion Sort:** inserta cada elemento en su posición correcta dentro de la parte ya ordenada.
+
+Los cuatro algoritmos utilizan el mismo comparador por año de publicación y reciben los mismos datos de prueba.
+
+**2. Resultados de rendimiento**
+
+Se generaron 4.000 libros con identificador y año de publicación aleatorio. Se utilizó `process.hrtime.bigint()` para medir el tiempo de ejecución en milisegundos.
+
+| Algoritmo | Tiempo de ejecución |
+|---|---:|
+| Merge Sort | 3.824 ms |
+| Bubble Sort | 15.862 ms |
+| Selection Sort | 12.066 ms |
+| Insertion Sort | 6.652 ms |
+
+**3. Análisis de complejidad**
+
+| Algoritmo | Complejidad temporal promedio |
+|---|---|
+| Merge Sort | O(n log n) |
+| Bubble Sort | O(n²) |
+| Selection Sort | O(n²) |
+| Insertion Sort | O(n²) |
+
+**4. Conclusiones**
+
+En esta ejecución, Merge Sort obtuvo el menor tiempo, con 3.824 ms, mientras que Bubble Sort registró el mayor tiempo, con 15.862 ms.
+
+Merge Sort fue aproximadamente 4,15 veces más rápido que Bubble Sort en esta prueba.
+
+Los resultados permiten observar la ventaja de utilizar un algoritmo con complejidad O(n log n) frente a algoritmos básicos de complejidad O(n²) cuando aumenta la cantidad de elementos.
+
+Los tiempos pueden variar entre ejecuciones debido a la generación aleatoria de datos y las condiciones del equipo. Por eso, estos resultados representan una medición experimental y no un tiempo absoluto.
+
+**Conceptos aprendidos:** comparación de algoritmos, complejidad temporal, ordenamiento por comparación, medición de rendimiento con `process.hrtime.bigint()` y uso de copias para trabajar con los mismos datos sin modificar el arreglo original.
+
+## MiniReto 10: Quick Sort y el pivote
+
+**Archivos:** `src/quickSort.js`, `pruebas/quickSortPrueba.js` y `pruebas/laboratorioOrdenamiento.js`
+
+### Implementaciones
+
+`particion(arreglo, inicio, fin, comparar)` utiliza el esquema de Lomuto. El último elemento es el pivote; los valores menores o iguales se van intercambiando hacia el inicio y, al final, el pivote queda en su posición definitiva.
+
+`quickSort(arreglo, comparar)` ordena una copia del arreglo y conserva el original. `quickSortMedianaTres(arreglo, comparar)` también ordena una copia, pero elige como pivote la mediana entre el primer elemento, el del medio y el último.
+
+Para evitar que los datos ordenados provoquen miles de llamadas pendientes y desborden la pila, la función recursiva procesa primero la partición más pequeña y continúa la más grande con un ciclo. Esto limita la profundidad de pila, pero no evita las comparaciones cuadráticas del pivote final.
+
+### Traza de la primera partición
+
+**Entrada:** `[2006, 1967, 2004, 1924, 1999, 2007, 1988, 2002]`
+**Pivote:** `2002` (último elemento)
+
+| Valor revisado | ¿Es menor o igual al pivote? | Arreglo después de la acción |
+|---:|:---:|---|
+| 2006 | No | `[2006, 1967, 2004, 1924, 1999, 2007, 1988, 2002]` |
+| 1967 | Sí | `[1967, 2006, 2004, 1924, 1999, 2007, 1988, 2002]` |
+| 2004 | No | `[1967, 2006, 2004, 1924, 1999, 2007, 1988, 2002]` |
+| 1924 | Sí | `[1967, 1924, 2004, 2006, 1999, 2007, 1988, 2002]` |
+| 1999 | Sí | `[1967, 1924, 1999, 2006, 2004, 2007, 1988, 2002]` |
+| 2007 | No | `[1967, 1924, 1999, 2006, 2004, 2007, 1988, 2002]` |
+| 1988 | Sí | `[1967, 1924, 1999, 1988, 2004, 2007, 2006, 2002]` |
+
+Al terminar el recorrido, se intercambia el pivote con el elemento que sigue a los menores o iguales:
+
+`[1967, 1924, 1999, 1988, 2002, 2007, 2006, 2004]`
+
+El pivote queda en el índice `4`; a su izquierda quedan valores menores o iguales y a su derecha, valores mayores.
+
+### Medición de pivotes con 10.000 libros
+
+El laboratorio usó años únicos para distinguir el efecto del pivote de los casos con muchos valores repetidos. En cada fila se verificó que el resultado quedara ordenado.
+
+| Datos y versión | Comparaciones | Tiempo observado | Resultado |
+|---|---:|---:|---|
+| Aleatorios, pivote final | 162.943 | 4,964 ms | Correcto |
+| Ordenados, pivote final | 49.995.000 | 193,910 ms | Correcto |
+| Ordenados, mediana de tres | 125.439 | 1,311 ms | Correcto |
+
+En los datos ordenados con pivote final, cada partición deja el pivote en un extremo y solo reduce el problema en un elemento. El total es `9.999 + 9.998 + ... + 1 = 49.995.000` comparaciones, que crece como **O(n²)**. La mediana de tres elige un pivote cercano al centro en esta entrada y reduce el conteo a una cantidad del orden de **n log n**. No garantiza eliminar todo posible peor caso: Quick Sort todavía puede llegar a O(n²) con otras distribuciones.
+
+Los tiempos son una sola ejecución en este equipo y pueden cambiar entre ejecuciones; el número de comparaciones hace más clara la diferencia algorítmica.
+
+### Estabilidad
+
+Se ordenaron estos registros por año: Libro A (2000), Libro B (2000) y Libro C (1990). Con el pivote final, el resultado fue Libro C, Libro B, Libro A. Los dos registros con año 2000 cambiaron su orden relativo, por lo que Quick Sort con esta partición **no es estable**. La prueba está en `pruebas/quickSortPrueba.js`.
+
+### Merge Sort frente a Quick Sort
+
+| Algoritmo | Mejor caso | Promedio | Peor caso | Memoria adicional | Estabilidad |
+|---|---:|---:|---:|---|---|
+| Merge Sort | O(n log n) | O(n log n) | O(n log n) | O(n), para las mitades y la mezcla | Sí, si se conserva primero el elemento izquierdo cuando empatan |
+| Quick Sort, pivote final | O(n log n) | O(n log n) | O(n²) | Partición en el arreglo; pila O(log n) | No |
+| Quick Sort, mediana de tres | O(n log n) | O(n log n) | O(n²) | Partición en el arreglo; pila O(log n) | No |
+
+Los dos Quick Sort hacen la partición en el arreglo de trabajo, sin crear arreglos auxiliares para cada mitad. La implementación recurre sobre la partición menor, así que su pila se mantiene en O(log n), incluso cuando el tiempo de ejecución cae en el peor caso. Merge Sort requiere memoria adicional lineal, pero mantiene O(n log n) incluso en el peor caso y es estable. Quick Sort suele ser rápido y ahorra memoria de mezcla; la calidad de sus particiones depende de la elección del pivote.
+
+## MiniReto 11: Top-K y autocompletar
+
+**Archivos:** `src/catalogoLibros.js` y `pruebas/catalogoLibrosPrueba.js`
+
+### Libros más prestados
+
+`topPrestados(libros, k)` ordena una copia completa con Merge Sort por préstamos descendentes y toma los primeros `k`. `topPrestadosSeleccion(libros, k)` hace una copia y busca el máximo restante en cada una de las primeras `k` posiciones. Ambas devuelven los libros de mayor a menor número de préstamos; los empates se resuelven por identificador.
+
+**Medición con 10.000 libros** (comparaciones y tiempo de una ejecución):
+
+| Método | k | Comparaciones | Tiempo observado |
+|---|---:|---:|---:|
+| Merge Sort completo | 10 | 120.479 | 9,904 ms |
+| Selección parcial | 10 | 99.945 | 3,670 ms |
+| Merge Sort completo | 5.000 | 120.479 | 4,102 ms |
+| Selección parcial | 5.000 | 37.497.500 | 152,725 ms |
+
+Merge Sort completo cuesta **O(n log n)** independientemente de `k`. La selección parcial cuesta **O(k·n)** en el caso general (más exactamente, examina el resto del arreglo en cada pasada). Para `k = 10` la selección fue más rápida en esta muestra porque evitó ordenar los elementos que no necesitábamos; para `k = 5.000`, ordenar una vez fue mucho más conveniente. Los tiempos dependen del equipo y de la ejecución.
+
+### Autocompletar
+
+`ordenarLibrosPorTitulo` ordena una copia con Merge Sort comparando los títulos en minúsculas y sin tildes. `primeraPosicionPrefijo` hace una búsqueda binaria de límite inferior: encuentra la primera posición cuyo título normalizado es mayor o igual al prefijo. `autocompletar` recorre desde allí, usa `startsWith` y se detiene al encontrar un título que ya no coincide o al llegar a `max`.
+
+| Caso probado | Prefijo | Resultado |
+|---|---|---|
+| Frecuente | `la ca` | `La casa azul`, `La casa de papel`, `La casa verde` |
+| Un resultado | `ALGEBRA` | `Álgebra fácil` |
+| Sin resultados | `zorro` | `[]` |
+| Cadena vacía, máximo 3 | `""` | Los primeros tres títulos del catálogo ordenado |
+
+La búsqueda binaria cuesta O(log n) y la salida revisa solamente las coincidencias que devuelve (hasta `max`), por lo que la operación cuesta **O(log n + k)** para `k` resultados. Una cadena vacía coincide con cualquier título; por eso se usa `max` para limitar las sugerencias.
+
+**Pruebas ejecutadas:** `node pruebas/quickSortPrueba.js`, `node pruebas/catalogoLibrosPrueba.js` y `node pruebas/laboratorioOrdenamiento.js`. Las pruebas cubren arreglos aleatorios, ordenados e invertidos, copias, partición, estabilidad, Top-K y los cuatro casos del autocompletar.
