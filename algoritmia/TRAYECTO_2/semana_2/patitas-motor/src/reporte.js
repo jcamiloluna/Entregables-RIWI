@@ -57,9 +57,7 @@ function formatearPesos(valor) {
     return '$ ' + valor.toLocaleString('es-CO');
 }
 
-console.log('===============================================');
 console.log('       REPORTE HISTORIALES - PATITAS v0.1      ');
-console.log('===============================================\n');
 
 for (const mascota of registro.obtenerMascotas()) {
     const historial = registro.obtenerHistorial(mascota);

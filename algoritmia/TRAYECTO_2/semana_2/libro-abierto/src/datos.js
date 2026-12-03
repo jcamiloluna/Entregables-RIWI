@@ -1,0 +1,22 @@
+module.exports = [
+    { isbn: '9780307474278', titulo: 'La casa de los espíritus', autor: 'Isabel Allende', anio: 1982, prestamos: 84, exhibicion: true },
+    { isbn: '9780140449136', titulo: 'La Odisea', autor: 'Homero', anio: -700, prestamos: 56, exhibicion: true },
+    { isbn: '9788491050295', titulo: 'El principito', autor: 'Antoine de Saint-Exupéry', anio: 1943, prestamos: 120, exhibicion: true },
+    { isbn: '9788497592208', titulo: 'Cien años de soledad', autor: 'Gabriel García Márquez', anio: 1967, prestamos: 135, exhibicion: true },
+    { isbn: '9780061120084', titulo: 'Matar a un ruiseñor', autor: 'Harper Lee', anio: 1960, prestamos: 67, exhibicion: false },
+    { isbn: '9780141439518', titulo: 'Orgullo y prejuicio', autor: 'Jane Austen', anio: 1813, prestamos: 91, exhibicion: true },
+    { isbn: '9788420471839', titulo: 'La ciudad y los perros', autor: 'Mario Vargas Llosa', anio: 1963, prestamos: 74, exhibicion: false },
+    { isbn: '9780307387899', titulo: 'El amor en los tiempos del cólera', autor: 'Gabriel García Márquez', anio: 1985, prestamos: 102, exhibicion: true },
+    { isbn: '9780142437230', titulo: 'Moby Dick', autor: 'Herman Melville', anio: 1851, prestamos: 43, exhibicion: false },
+    { isbn: '9788491050264', titulo: 'Don Quijote de la Mancha', autor: 'Miguel de Cervantes', anio: 1605, prestamos: 111, exhibicion: true },
+    { isbn: '9780451524935', titulo: '1984', autor: 'George Orwell', anio: 1949, prestamos: 128, exhibicion: true },
+    { isbn: '9780062315007', titulo: 'El poder de los hábitos', autor: 'Charles Duhigg', anio: 2012, prestamos: 59, exhibicion: false },
+    { isbn: '9780140449266', titulo: 'La Iliada', autor: 'Homero', anio: -750, prestamos: 51, exhibicion: false },
+    { isbn: '9780060850524', titulo: 'Un mundo feliz', autor: 'Aldous Huxley', anio: 1932, prestamos: 88, exhibicion: true },
+    { isbn: '9788420412147', titulo: 'La sombra del viento', autor: 'Carlos Ruiz Zafón', anio: 2001, prestamos: 97, exhibicion: true },
+    { isbn: '9780140449267', titulo: 'Crimen y castigo', autor: 'Fiódor Dostoyevski', anio: 1866, prestamos: 79, exhibicion: false },
+    { isbn: '9780307474728', titulo: 'La tregua', autor: 'Mario Benedetti', anio: 1960, prestamos: 63, exhibicion: false },
+    { isbn: '9788497592209', titulo: 'Rayuela', autor: 'Julio Cortázar', anio: 1963, prestamos: 72, exhibicion: true },
+    { isbn: '9780140449181', titulo: 'La metamorfosis', autor: 'Franz Kafka', anio: 1915, prestamos: 94, exhibicion: false },
+    { isbn: '9780307474729', titulo: 'La casa de Bernarda Alba', autor: 'Federico García Lorca', anio: 1936, prestamos: 48, exhibicion: true }
+];

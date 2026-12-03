@@ -1,4 +1,6 @@
-# Bitácora · Motor Patitas (Semana 2: Listas Enlazadas)
+# Mi bitácora: Motor Patitas
+
+En esta semana trabajé con listas enlazadas, recursión y algoritmos de ordenamiento. Fui anotando cómo funciona cada parte y qué resultados obtuve al probarla. Dejé también los ejemplos y algunos errores que me sirvieron para entender mejor las estructuras.
 
 ---
 
@@ -6,11 +8,9 @@
 
 **Archivos:** `src/Nodo.js` y `pruebas/nodos.js`
 
-Cada nodo es una unidad que guarda dos cosas:
-- `dato`: la información (en este caso, los datos de una atención veterinaria: `fecha`, `motivo`, `veterinario`, `costo`).
-- `siguiente`: la referencia (conexión) al próximo nodo. Cuando un nodo nace en el constructor de `Nodo`, `this.siguiente` empieza en `null` porque todavía no apunta a ningún otro nodo.
+Un nodo guarda el dato y la referencia al que viene después. En este ejercicio, el dato tiene `fecha`, `motivo`, `veterinario` y `costo`. Al crear el nodo, `siguiente` empieza en `null`; todavía no está conectado con otro.
 
-La variable `cabeza` guarda la referencia al primer nodo de la cadena.
+`cabeza` es la referencia al primer nodo de la lista.
 
 ```text
 cabeza
@@ -19,14 +19,11 @@ cabeza
 [Vacunación | siguiente] ---> [Control de peso | siguiente] ---> [Limpieza dental | null]
 ```
 
-### Recorrido y cálculo del historial (`pruebas/nodos.js`)
+### Recorrer y sumar el historial (`pruebas/nodos.js`)
 
-- Para recorrer la lista se usa una variable auxiliar `actual` que empieza igual que `cabeza` (`let actual = cabeza`).
-- **¿Por qué no mover `cabeza` directamente?** Porque `cabeza` es la única referencia al inicio de la cadena. Si se modifica `cabeza` al avanzar, se pierde el acceso a los nodos anteriores.
-- Se usa un ciclo `while (actual !== null)` porque no siempre sabemos de antemano cuántos nodos hay; el ciclo se detiene justo cuando `actual` llega a `null` (después del último nodo).
-- En cada vuelta del ciclo, se lee `actual.dato` y luego se avanza con `actual = actual.siguiente`.
+Para recorrerla usé `actual`, empezando en `cabeza`, y avancé con `actual = actual.siguiente` hasta llegar a `null`. No moví `cabeza`, porque si la cambio durante el recorrido pierdo la referencia al inicio. En cada vuelta leí el dato del nodo y sumé el costo.
 
-El costo total del historial calculado manualmente y por el programa es:
+La suma manual y la que mostró el programa coincidieron:
 
 ```text
 $85.000 + $40.000 + $150.000 = $275.000
@@ -34,7 +31,7 @@ $85.000 + $40.000 + $150.000 = $275.000
 
 ### Prueba: perder el primer enlace
 
-Para probar qué ocurre cuando falta un enlace, se asigna `null` a `siguiente` del nodo de vacunación:
+Quise comprobar qué pasa si se rompe un enlace, así que puse `null` en el `siguiente` del nodo de vacunación:
 
 ```js
 nodoVacunacion.siguiente = null;
@@ -49,15 +46,13 @@ cabeza
 [Vacunación | null]     [Control de peso] ---> [Limpieza dental | null]
 ```
 
-Al recorrer desde `cabeza`, solo se muestra la atención de vacunación. El recorrido llega al primer nodo, muestra sus datos y luego sigue su referencia `siguiente`, que ahora vale `null`; por eso el ciclo termina. Los otros dos nodos todavía existen, pero ya no se pueden alcanzar empezando desde `cabeza`, porque se perdió la conexión con ellos.
-
-La prueba es temporal: al terminarla, se vuelve a crear el enlace entre vacunación y control de peso para conservar la cadena normal.
+Al recorrer desde `cabeza` solo aparece la vacunación. Los otros nodos siguen existiendo, pero ya no se pueden alcanzar porque se cortó el enlace. Al terminar la prueba, volví a conectar vacunación con control de peso para dejar la lista como estaba.
 
 ---
 
 ## Ejercicio previo al MiniReto 2: ¿Qué referencias cambian al agregar nodos?
 
-Antes de escribir código en `ListaEnlazada.js`, dibujé qué referencias cambian en cada caso al insertar nodos.
+Antes de programar `ListaEnlazada.js`, dibujé qué referencias tenía que cambiar al insertar nodos. Los dibujos me ayudaron a revisar los casos de lista vacía, un nodo y varios nodos.
 
 ### Agregar al FINAL
 
@@ -180,19 +175,13 @@ DESPUÉS de agregar "Luna" al inicio:
 
 ---
 
-## MiniReto 2 (en progreso): Clase `ListaEnlazada`
+## MiniReto 2: Clase `ListaEnlazada`
 
 **Archivo:** `src/ListaEnlazada.js`
 
 ### 1. Estructura base de la clase
 
-- `const Nodo = require('./Nodo')`: importa la clase `Nodo` desde el archivo `Nodo.js` en la misma carpeta para poder crear nodos nuevos dentro de la lista.
-- `class ListaEnlazada`: define la estructura que administrará todos los nodos.
-- `constructor()`: se ejecuta automáticamente cada vez que se crea una lista con `new ListaEnlazada()`. Inicializa:
-  - `this.cabeza = null`: al inicio no hay primer nodo.
-  - `this.cola = null`: al inicio no hay último nodo.
-  - `this.tamanio = 0`: la lista comienza con 0 nodos.
-- `module.exports = ListaEnlazada`: exporta la clase para poder usarla en archivos de prueba o en el resto del proyecto.
+En `ListaEnlazada.js` importé `Nodo` con `require` y armé la clase que administra los enlaces. El constructor deja `cabeza` y `cola` en `null` y el tamaño en cero. Al final exporto la clase para usarla desde las pruebas y desde los otros archivos.
 
 ### 2. Método `agregarAlFinal(dato)` en O(1)
 
@@ -211,30 +200,25 @@ agregarAlFinal(dato) {
 }
 ```
 
-**¿Por qué funciona así?**
-1. `const nuevo = new Nodo(dato)`: crea el nodo con el valor recibido y `siguiente = null`.
-2. **Caso lista vacía (`this.cabeza === null`):** cuando no hay nodos, el nuevo nodo es al mismo tiempo el primero (`this.cabeza = nuevo`) y el último (`this.cola = nuevo`).
-3. **Caso lista con nodos (`else`):**
-   - `this.cola.siguiente = nuevo`: el nodo que era el último ahora apunta al nodo nuevo.
-   - `this.cola = nuevo`: actualizamos `this.cola` para que ahora apunte al nuevo último nodo.
-4. `this.tamanio++`: aumenta el contador de nodos en 1 sin importar qué caso ocurrió.
+Si la lista está vacía, el nuevo nodo queda como `cabeza` y `cola`. Si ya tiene elementos, conecto el nodo que era la cola con el nuevo y actualizo `cola`. En ambos casos incremento `tamanio`.
 
-**¿Por qué es O(1)?**
-Porque gracias a que guardamos la propiedad `this.cola`, vamos directo al último nodo sin usar ningún ciclo (`while` o `for`). Siempre ejecuta la misma cantidad de pasos, tenga la lista 2 nodos o 10.000 nodos.
+La operación es O(1): guardo una referencia a la cola y no tengo que recorrer la lista para encontrar el último nodo.
 
 ---
 
 ## Resumen de conceptos aprendidos en JavaScript
 
-1. **Modularización (`require` y `module.exports`):** separar el código en archivos (`Nodo.js`, `ListaEnlazada.js`, `pruebas/nodos.js`) para mantener cada parte ordenada y reutilizable.
-2. **Clases y `constructor`:** una clase define qué propiedades (`this.dato`, `this.siguiente`, `this.cabeza`, `this.cola`, `this.tamanio`) y métodos tiene cada objeto que creamos con `new`.
-3. **Referencias en memoria:** asignar `a.siguiente = b` no copia el objeto `b`, sino que guarda el enlace hacia él. Por eso, si se rompe una referencia (`siguiente = null`), los nodos siguientes siguen existiendo pero quedan inaccesibles desde `cabeza`.
-4. **Ciclo `while` para recorrer nodos:** se usa `let actual = cabeza` y `while (actual !== null)` para avanzar nodo por nodo (`actual = actual.siguiente`) sin modificar `cabeza`.
-5. **Eficiencia O(1) vs O(n):** guardar `cola` evita tener que recorrer los `n` nodos cada vez que se agrega un elemento al final.
+1. **Separar el código:** `require` y `module.exports` me permitieron tener el nodo, la lista y las pruebas en archivos distintos.
+2. **Clases:** el constructor prepara las referencias y el contador cada vez que creo una lista.
+3. **Referencias:** `a.siguiente = b` conecta con `b`; no crea una copia. Si pongo `siguiente = null`, los nodos que vienen después quedan fuera del recorrido desde `cabeza`.
+4. **Recorrido:** con `actual` y un `while` puedo avanzar sin cambiar la cabeza.
+5. **Costo:** conservar `cola` hace que agregar al final sea O(1), en vez de recorrer los nodos para encontrar el último.
 
 ---
 
-## Próximos pasos (pendiente por implementar en `ListaEnlazada.js`)
+## Pendientes que anoté durante el MiniReto 2
+
+Esta lista corresponde a lo que me faltaba hacer cuando escribí esta parte de la bitácora:
 
 - [ ] Implementar `agregarAlInicio(dato)` en O(1) (recordando manejar también el caso de lista vacía actualizando `cabeza` y `cola`).
 - [ ] Implementar `mostrar()` usando un ciclo `while` con variable auxiliar `actual` para recorrer e imprimir todos los nodos desde `cabeza` hasta `null`.
@@ -251,19 +235,14 @@ cabeza → [ dato 1 | ● ] → [ dato 2 | ● ] → [ dato 3 | null ]
           actual            actual
 ```
 
-- **Cómo funciona y qué se aprendió:**
-  - `actual` comienza en `this.cabeza` y avanza mediante `actual.siguiente`.
-  - En cada nodo, `condicion(actual.dato)` recibe el dato. Si la condición se cumple, `buscar` retorna ese dato inmediatamente; si termina el recorrido sin encontrarlo, retorna `null`.
-  - La búsqueda toma `O(n)` tiempo en el peor caso porque puede visitar todos los nodos y `O(1)` espacio adicional porque solo usa una referencia de recorrido.
+- **Qué hace:** `actual` empieza en `this.cabeza` y avanza por `siguiente`. En cada nodo le paso el dato a `condicion`; si cumple, devuelvo ese dato y paro. Si llego al final, devuelvo `null`.
+- En el peor caso reviso los `n` nodos, así que el tiempo es `O(n)`. El espacio adicional es `O(1)`, porque solo necesito la referencia `actual`.
 
 ### Inserción después del primer nodo que cumple una condición
 
 - **Prompts utilizados:** *"Implementa insertarDespuesDe(condicion, dato), que inserte un nuevo nodo después del primer nodo que cumpla la condición. Si el nodo encontrado es la cola, actualiza la cola."*
-- **Cómo funciona y qué se aprendió:**
-  - El método recorre desde `this.cabeza` y evalúa cada nodo con `condicion(actual.dato)`.
-  - Al encontrar el primer resultado, conecta primero el nodo nuevo con el siguiente nodo actual y luego conecta `actual` con el nuevo. Así se conserva el resto de la lista.
-  - Si `actual` era `this.cola`, la cola pasa a ser el nuevo nodo. El tamaño aumenta en uno y el método termina para no insertar después de otra coincidencia.
-  - La operación toma `O(n)` tiempo en el peor caso por la búsqueda y `O(1)` espacio adicional (sin contar el nuevo nodo).
+- **Qué tuve que cuidar:** al encontrar el nodo, conecto el nuevo con el que seguía y después conecto el actual con el nuevo. Si el actual era la cola, también actualizo `cola`. Solo inserto después de la primera coincidencia y aumento el tamaño una vez.
+- Buscar dónde insertar puede tomar `O(n)`; los cambios de enlaces ocupan `O(1)` espacio adicional, aparte del nodo nuevo.
 
 ### Diagramas previos: eliminar el primer nodo que cumple una condición
 
@@ -278,7 +257,7 @@ DESPUÉS:
 cabeza ─────────────────→ [ B | ● ] → [ C | null ]
 ```
 
-La referencia `cabeza` debe pasar al nodo que seguía al nodo eliminado.
+Para eliminar la cabeza, moví `cabeza` al nodo que seguía.
 
 #### Caso 2 · Eliminar un nodo intermedio
 
@@ -291,7 +270,7 @@ DESPUÉS:
 cabeza → [ A | ─────────────────→ [ C | null ]
 ```
 
-El nodo anterior (`A`) debe apuntar al nodo que seguía al eliminado (`C`).
+En el caso del medio, `A` queda conectado directamente con `C`.
 
 #### Caso 3 · Eliminar la cola
 
@@ -306,21 +285,19 @@ cabeza → [ A | ● ] → [ B | null ]
                      cola ───┘
 ```
 
-El nodo anterior a la cola pasa a ser la nueva `cola`, y su propiedad `siguiente` debe quedar en `null`.
+Al eliminar la cola, `B` pasa a ser la nueva `cola` y su `siguiente` queda en `null`.
 
 ### Eliminación del primer nodo que cumple una condición
 
 - **Prompts utilizados:** *"Implementa `eliminar(condicion)`, que elimine el primer nodo que cumpla la condición y devuelva el dato eliminado. Dibuja antes en la bitácora los tres casos: eliminar la cabeza, eliminar un nodo intermedio y eliminar la cola."*
-- **Cómo funciona y qué se aprendió:**
-  - `actual` recorre los nodos y `anterior` conserva el nodo previo. Si `anterior === null`, se encontró la cabeza; de lo contrario, se reconecta `anterior.siguiente` con `actual.siguiente`.
-  - Antes de reconectar, el dato se guarda para devolverlo. Al eliminar la cola, `anterior` pasa a ser la cola y ya apunta a `null`. Si se elimina el único nodo, tanto `cabeza` como `cola` quedan en `null`.
-  - Cada eliminación exitosa disminuye `tamanio` y retorna el dato eliminado. Si no se encuentra la condición (incluida una lista vacía), retorna `null` sin modificar la lista.
-  - El peor caso cuesta `O(n)` tiempo porque puede recorrer toda la lista. Eliminar la cola también cuesta `O(n)`: aunque se conozca la cola, en una lista simplemente enlazada se debe recorrer desde la cabeza para encontrar el nodo anterior. Usa `O(1)` espacio adicional.
+- **Qué hace el método:** guardo el nodo anterior en `anterior` mientras `actual` recorre la lista. Si el nodo a quitar es la cabeza, avanzo `cabeza`; si no, conecto el anterior con el siguiente. Guardo el dato antes de cambiar los enlaces para poder devolverlo.
+- Si elimino el único nodo, `cabeza` y `cola` quedan en `null`. Si saco la cola, el nodo anterior se convierte en la nueva cola. Cuando no hay coincidencia, devuelvo `null` y no cambio la lista.
+- La búsqueda puede recorrer toda la lista, así que cuesta `O(n)` tiempo y `O(1)` espacio adicional. Aunque conozca la cola, para borrarla igual tengo que buscar desde la cabeza el nodo anterior: cada nodo solo apunta hacia adelante.
 
 ### Pruebas de casos borde y complejidad de operaciones
 
 - **Prompts utilizados:** *"Escribe pruebas para estos casos borde: eliminar en una lista vacía, eliminar el único nodo, eliminar la cabeza, eliminar la cola, eliminar algo que no existe e insertar después de la cola. Verifica después de cada prueba que `cabeza`, `cola` y `tamanio` son correctos."* → *"revisa. por fa. y por ultimo Escribe en la bitácora la complejidad de cada operación y explica por qué eliminar la cola en una lista simplemente enlazada requiere recorrerla"*
-- **Verificación:** Se ejecutó `node pruebas/lista.js`. Las seis pruebas de eliminación e inserción terminaron con `Prueba superada`. Cada una comprueba los datos relevantes de `cabeza`, `cola` y `tamanio`; los casos de cola también comprueban que `cola.siguiente === null`.
+- **Verificación:** corrí `node pruebas/lista.js`. Pasaron las seis pruebas de inserción y eliminación. Revisé `cabeza`, `cola` y `tamanio`; en las pruebas que quitan la cola también comprobé que `cola.siguiente === null`.
 
 | Operación | Tiempo | Espacio adicional |
 |---|---:|---:|
@@ -342,9 +319,9 @@ El nodo anterior a la cola pasa a ser la nueva `cola`, y su propiedad `siguiente
 
 **Archivos:** `src/RegistroClinico.js`, `src/reporte.js`, `README.md`
 
-Se creó la clase `RegistroClinico` usando un `Map` donde cada clave es el nombre de la mascota y su valor es una instancia de `ListaEnlazada`. Al llamar a `registrarAtencion(mascota, atencion)`, si la mascota todavía no tiene historial, se instancia una lista nueva y se agrega la atención al final en `O(1)`.
+Para guardar los historiales hice `RegistroClinico` con un `Map`: la clave es el nombre de la mascota y el valor es su `ListaEnlazada`. Cuando registro una atención de una mascota nueva, creo su lista y agrego la atención al final en `O(1)`.
 
-En `src/reporte.js` se cargaron las 8 atenciones de Lola, Toby y Mía, obteniendo:
+En `src/reporte.js` cargué ocho atenciones de Lola, Toby y Mía. El reporte mostró:
 - **Lola (gata):** 3 atenciones, total `$275.000`, última vacunación `02/02 (Dra. Ríos)`.
 - **Toby (perro):** 3 atenciones, total `$265.000`, última vacunación `05/04 (Dra. Ríos)`.
 - **Mía (gata):** 2 atenciones, total `$280.000`, última vacunación `sin registro`.
@@ -365,62 +342,30 @@ En `src/reporte.js` se cargaron las 8 atenciones de Lola, Toby y Mía, obteniend
 
 ### MiniReto 9: Catálogo de servicios anidado
 
-El objetivo es recorrer el catálogo de servicios de Patitas mediante funciones recursivas.
+En este reto recorrí el catálogo de Patitas con recursión. Como una categoría puede tener subcategorías y estas pueden tener otras, no basta con revisar solo el primer nivel.
 
-El catálogo tiene categorías que contienen servicios y subcategorías. Cada subcategoría puede contener más subcategorías, por lo que no sabemos de antemano cuántos niveles existen.
-
-### 1. Función contarServicios()
-
-- **Caso base:** Si una categoría no tiene subcategorías, se cuentan únicamente sus servicios.
-- **Reducción:** Recorrer cada subcategoría llamando nuevamente a contarServicios().
-- **Combinación:** Sumar la cantidad de servicios de la categoría actual con la cantidad de servicios encontrados en sus subcategorías.
-
-### 2. Función listarServicios()
-
-- **Caso base:** Si una categoría no tiene servicios ni subcategorías, no hay elementos adicionales que listar.
-- **Reducción:** Recorrer las subcategorías llamando nuevamente a listarServicios().
-- **Combinación:** Reunir los servicios de la categoría actual y los resultados de sus subcategorías, conservando su jerarquía.
-
-### 3. Función calcularProfundidad()
-
-- **Caso base:** Si una categoría no tiene subcategorías, su profundidad es 1.
-- **Reducción:** Calcular recursivamente la profundidad de cada subcategoría.
-- **Combinación:** Tomar la mayor profundidad encontrada entre las subcategorías y sumarle 1 para incluir la categoría actual.
-
-
+`contarServicios()` suma los servicios de la categoría actual y luego los de cada subcategoría. `listarServicios()` hace un recorrido parecido, pero conserva la jerarquía al mostrar los resultados. Para `calcularProfundidad()`, el caso base es una categoría sin subcategorías: su profundidad es 1. Si sí tiene ramas, tomo la más profunda y le sumo el nivel actual.
 
 ### Traza de pila: contarServicios("Cirugías")
 
-1. Se llama contarServicios("Cirugías").
-   - Servicios propios: 0.
-   - Subcategorías: Esterilización y Limpieza dental.
+1. Empiezo en `Cirugías`. No tiene servicios propios y tiene dos subcategorías.
 
-2. Se llama contarServicios("Esterilización").
-   - Servicios propios: 2 (Gata y Perra).
-   - No tiene subcategorías.
-   - Devuelve 2.
+2. `Esterilización` devuelve 2: tiene Gata y Perra, y no tiene más subcategorías.
 
-3. Se regresa a Cirugías.
-   - Acumulado: 0 + 2 = 2.
+3. Vuelvo a `Cirugías` con ese subtotal: `0 + 2 = 2`.
 
-4. Se llama contarServicios("Limpieza dental").
-   - Servicios propios: 1 (Con anestesia).
-   - No tiene subcategorías.
-   - Devuelve 1.
+4. `Limpieza dental` devuelve 1 por el servicio «Con anestesia».
 
-5. Se regresa a Cirugías.
-   - Acumulado: 2 + 1 = 3.
+5. Sumo el resultado: `2 + 1 = 3`.
 
-Resultado final: 3 servicios.
-
-La función procesa las subcategorías recursivamente y suma sus resultados al total de la categoría actual.
+El total para `Cirugías` es **3 servicios**. Seguir las llamadas y los retornos me ayudó a ver dónde se acumula cada subtotal.
 
 
 ### Error común: aplicar el descuento en cada llamada recursiva
 
-Uno de los errores que se pueden cometer al implementar `precioPaquete()` es aplicar el descuento del 10 % dentro de cada llamada recursiva.
+Al implementar `precioPaquete()` probé qué pasaría si aplicaba el descuento del 10 % en cada llamada recursiva.
 
-Esto provoca que cada subcategoría aplique su propio descuento y que la categoría principal vuelva a descontar el 10 % sobre el resultado acumulado.
+El descuento se aplicaba primero en las subcategorías y otra vez al sumar en la categoría principal.
 
 **Ejemplo con la categoría Cirugías:**
 
@@ -450,15 +395,11 @@ $780.000 - 10 % = $702.000
 
 **Resultado correcto: $702.000**
 
-**¿Por qué ocurre el error?**
-
-Porque el descuento se aplica varias veces durante el recorrido recursivo. Esto reduce el precio más de lo debido.
-
-**Solución:** separar las responsabilidades. Primero, una función auxiliar (`sumarPrecios`) recorre todas las categorías y suma los precios. Después, `precioPaquete` recibe ese subtotal y aplica el descuento una sola vez, al finalizar el recorrido.
+El error era descontar más de una vez. Lo corregí separando el cálculo en dos pasos: `sumarPrecios` recorre las categorías y obtiene el subtotal; después `precioPaquete` aplica el descuento una sola vez.
 
 ### Prueba de recursión con 100.000 atenciones
 
-Se creó una lista enlazada con 100.000 atenciones y se ejecutó el método `tamanioRecursivo()`.
+Probé `tamanioRecursivo()` con una lista enlazada de 100.000 atenciones.
 
 **Resultado obtenido:**
 
@@ -466,21 +407,17 @@ Se creó una lista enlazada con 100.000 atenciones y se ejecutó el método `tam
 - Error: `RangeError`.
 - Mensaje: `Maximum call stack size exceeded`.
 
-**Análisis:**
-
-La prueba demuestra que la recursión tiene un límite práctico de profundidad. Cada llamada a `_contarNodos()` genera una nueva llamada que permanece pendiente en la pila hasta que se alcanza el caso base.
-
-Al intentar procesar 100.000 nodos, JavaScript supera el límite de llamadas permitido y genera un error.
+En mi ejecución apareció `RangeError: Maximum call stack size exceeded`. Cada llamada a `_contarNodos()` esperaba a que terminara la siguiente; con 100.000 nodos, la pila de JavaScript no alcanzó.
 
 La complejidad espacial de esta implementación recursiva es **O(n)**, porque puede necesitar una llamada pendiente por cada nodo.
 
 En comparación, una versión iterativa puede recorrer los mismos 100.000 nodos utilizando una variable auxiliar, con complejidad espacial **O(1)**.
 
-**Conclusión:** La recursión permite escribir soluciones claras y elegantes, pero para listas muy grandes puede provocar un desbordamiento de la pila de llamadas. En estos casos, la versión iterativa resulta más adecuada.
+Para listas grandes me conviene la versión iterativa: puede recorrer los nodos con una variable auxiliar y no deja una llamada pendiente por nodo. En esta prueba, esa diferencia fue concreta: la recursiva falló con 100.000 elementos.
 
 ## Comparación de complejidad: versiones iterativas y recursivas
 
-En esta tabla se comparan las operaciones del historial clínico según su complejidad de tiempo y memoria.
+Esta tabla resume el costo de las operaciones del historial en tiempo y memoria:
 
 | Operación | Versión | Tiempo | Memoria auxiliar |
 |---|---|---:|---:|
@@ -493,11 +430,11 @@ En esta tabla se comparan las operaciones del historial clínico según su compl
 | Imprimir al revés | Iterativa (con pila auxiliar) | O(n) | O(n) |
 | Imprimir al revés | Recursiva (`imprimirAlReves`) | O(n) | O(n) |
 
-**Nota:** n representa la cantidad de nodos de la lista. La búsqueda puede terminar antes si encuentra el elemento, pero en el peor caso recorre toda la lista.
+Aquí, `n` es la cantidad de nodos. Una búsqueda puede terminar antes si encuentra lo que busca, pero en el peor caso revisa toda la lista.
 
-El método `obtenerTamanio()` aprovecha el atributo `this.tamanio`, que se actualiza cuando se agregan o eliminan nodos. Por eso obtiene el tamaño en O(1), sin recorrer la lista.
+`obtenerTamanio()` solo consulta `this.tamanio`, que se actualiza al insertar o eliminar nodos. Por eso devuelve el tamaño en O(1).
 
-Las versiones recursivas necesitan memoria adicional en la pila de llamadas. En cambio, las versiones iterativas de búsqueda y suma utilizan variables auxiliares, sin crear una llamada nueva por cada nodo.
+Las versiones recursivas ocupan espacio en la pila de llamadas. Las iterativas de búsqueda y suma solo usan variables auxiliares.
 
 ## 2. Decisión: versiones oficiales del motor
 
@@ -510,11 +447,7 @@ Las versiones recursivas necesitan memoria adicional en la pila de llamadas. En 
 
 ### Justificación general
 
-Se decidió priorizar las versiones iterativas en las operaciones principales del motor porque ofrecen un mejor control del consumo de memoria y evitan el límite de profundidad de las llamadas recursivas.
-
-La prueba con 100.000 atenciones confirmó que `tamanioRecursivo()` puede generar un `RangeError: Maximum call stack size exceeded`.
-
-Las implementaciones recursivas se conservan para demostrar el funcionamiento de la recursión y comparar sus ventajas y limitaciones.
+Para las operaciones principales del motor prefiero las versiones iterativas: usan menos memoria auxiliar y no dependen de la profundidad máxima de llamadas. Dejo las recursivas como parte del ejercicio y para comparar ambas formas de resolverlo.
 
 ## Trazado de Merge Sort con años
 
@@ -534,11 +467,11 @@ Las implementaciones recursivas se conservan para demostrar el funcionamiento de
               [2006] [1967] [2004] [1924]    [1999] [2007] [1988] [2002]
 ```
 
-Se divide el arreglo por la mitad hasta obtener ocho arreglos de un solo elemento.
+Fui dividiendo por la mitad hasta tener ocho arreglos de un elemento.
 
-### 2. Árbol de mezclas
+### 2. Mezclas
 
-Ahora se combinan los elementos ordenándolos de menor a mayor.
+Después mezclé cada par de partes en orden:
 
 ```text
               [1967, 2006]       [1924, 2004]       [1999, 2007]       [1988, 2002]
@@ -556,19 +489,13 @@ Ahora se combinan los elementos ordenándolos de menor a mayor.
 
 ### Análisis
 
-Merge Sort divide el arreglo repetidamente en dos mitades y después combina las partes de manera ordenada.
-
-Para ocho elementos se realizan tres niveles de divisiones hasta llegar a elementos individuales.
-
-La combinación permite ordenar los datos sin importar cómo estaban organizados originalmente.
-
-El algoritmo tiene una complejidad temporal de **O(n log n)**, porque divide el problema en niveles logarítmicos y procesa todos los elementos en cada nivel.
+Con ocho elementos hubo tres niveles de divisiones. Lo importante es que, al mezclar cada par, ya sabía que las dos partes estaban ordenadas. El trabajo total crece como **O(n log n)**: hay cerca de `log n` niveles y en cada nivel se procesan los elementos.
 
 ### Experimento: complejidad y estabilidad de Merge Sort
 
 **1. Conteo de comparaciones**
 
-Realicé pruebas con 1.000, 10.000 y 100.000 libros para comparar las operaciones reales de Merge Sort con la referencia matemática \(n \cdot \log_2(n)\).
+Probé 1.000, 10.000 y 100.000 registros. Comparé el conteo del programa con la referencia `n · log₂(n)`:
 
 | Cantidad de libros | Comparaciones reales | Referencia n · log₂(n) |
 |---:|---:|---:|
@@ -576,11 +503,11 @@ Realicé pruebas con 1.000, 10.000 y 100.000 libros para comparar las operacione
 | 10.000 | 116.292 | 132.877 |
 | 100.000 | 1.493.143 | 1.660.964 |
 
-**Conclusión:** Los resultados muestran que las comparaciones crecen aproximadamente siguiendo \(O(n \log n)\). Al aumentar diez veces la cantidad de libros, las comparaciones aumentan aproximadamente entre trece y catorce veces. Esto confirma que Merge Sort es adecuado para ordenar catálogos grandes, porque evita el crecimiento cuadrático de algoritmos más lentos.
+Al multiplicar los datos por diez, las comparaciones crecieron entre trece y catorce veces, no cien veces. En esta prueba eso coincide con el crecimiento esperado de **O(n log n)**.
 
 **2. Experimento de estabilidad**
 
-Repetí el experimento de estabilidad utilizando cinco libros:
+También revisé la estabilidad con cinco libros:
 
 - Libro A: 2000
 - Libro B: 1995
@@ -588,15 +515,11 @@ Repetí el experimento de estabilidad utilizando cinco libros:
 - Libro D: 1990
 - Libro E: 2000
 
-Después de ordenar por año, los libros del año 2000 conservaron el orden original: Libro A, Libro C y Libro E.
-
-**Conclusión:** Merge Sort es un algoritmo estable en nuestra implementación. Esto se debe a que, cuando dos elementos tienen el mismo valor, la función `mezclar()` selecciona primero el elemento de la lista izquierda mediante la condición `comparar(...) <= 0`.
-
-**Conclusión general:** Merge Sort ofrece una complejidad temporal de \(O(n \log n)\) y conserva el orden relativo de los elementos iguales. Por estas características es una buena opción para organizar catálogos grandes de libros o servicios.
+Los libros del año 2000 quedaron como Libro A, Libro C y Libro E, igual que en el arreglo original. En `mezclar()`, cuando el comparador da empate, se toma primero el elemento de la mitad izquierda (`<= 0`); por eso esta implementación conserva el orden y es estable.
 
 ### Laboratorio: comparación de algoritmos de ordenamiento
 
-**Objetivo:** Incorporar Merge Sort al laboratorio y comparar su rendimiento frente a tres algoritmos básicos utilizando 4.000 libros.
+**Qué hice:** agregué Merge Sort al laboratorio y lo comparé con tres algoritmos básicos usando 4.000 libros.
 
 **1. Algoritmos implementados**
 
@@ -605,11 +528,11 @@ Después de ordenar por año, los libros del año 2000 conservaron el orden orig
 - **Selection Sort:** busca el elemento menor y lo coloca en su posición correspondiente.
 - **Insertion Sort:** inserta cada elemento en su posición correcta dentro de la parte ya ordenada.
 
-Los cuatro algoritmos utilizan el mismo comparador por año de publicación y reciben los mismos datos de prueba.
+Los cuatro ordenaron los mismos datos y usaron el comparador por año.
 
 **2. Resultados de rendimiento**
 
-Se generaron 4.000 libros con identificador y año de publicación aleatorio. Se utilizó `process.hrtime.bigint()` para medir el tiempo de ejecución en milisegundos.
+Generé 4.000 libros con años aleatorios y medí el tiempo con `process.hrtime.bigint()`.
 
 | Algoritmo | Tiempo de ejecución |
 |---|---:|
@@ -629,15 +552,9 @@ Se generaron 4.000 libros con identificador y año de publicación aleatorio. Se
 
 **4. Conclusiones**
 
-En esta ejecución, Merge Sort obtuvo el menor tiempo, con 3.824 ms, mientras que Bubble Sort registró el mayor tiempo, con 15.862 ms.
+En esa corrida Merge Sort fue el más rápido (3.824 ms) y Bubble Sort el más lento (15.862 ms), una diferencia de unas 4,15 veces. Es solo una medición y puede cambiar entre ejecuciones, pero ya se nota la ventaja de O(n log n) frente a O(n²) cuando crece la cantidad de datos.
 
-Merge Sort fue aproximadamente 4,15 veces más rápido que Bubble Sort en esta prueba.
-
-Los resultados permiten observar la ventaja de utilizar un algoritmo con complejidad O(n log n) frente a algoritmos básicos de complejidad O(n²) cuando aumenta la cantidad de elementos.
-
-Los tiempos pueden variar entre ejecuciones debido a la generación aleatoria de datos y las condiciones del equipo. Por eso, estos resultados representan una medición experimental y no un tiempo absoluto.
-
-**Conceptos aprendidos:** comparación de algoritmos, complejidad temporal, ordenamiento por comparación, medición de rendimiento con `process.hrtime.bigint()` y uso de copias para trabajar con los mismos datos sin modificar el arreglo original.
+Con este laboratorio practiqué cómo contar tiempo, comparar algoritmos con la misma entrada y devolver una copia para no alterar los datos originales.
 
 ## MiniReto 10: Quick Sort y el pivote
 
@@ -649,7 +566,7 @@ Los tiempos pueden variar entre ejecuciones debido a la generación aleatoria de
 
 `quickSort(arreglo, comparar)` ordena una copia del arreglo y conserva el original. `quickSortMedianaTres(arreglo, comparar)` también ordena una copia, pero elige como pivote la mediana entre el primer elemento, el del medio y el último.
 
-Para evitar que los datos ordenados provoquen miles de llamadas pendientes y desborden la pila, la función recursiva procesa primero la partición más pequeña y continúa la más grande con un ciclo. Esto limita la profundidad de pila, pero no evita las comparaciones cuadráticas del pivote final.
+También cuidé la profundidad de las llamadas: Quick Sort resuelve primero la partición más pequeña y sigue con la otra usando un ciclo. Así la pila no crece sin límite en una entrada ordenada. Esto no quita las comparaciones cuadráticas que puede causar el pivote final.
 
 ### Traza de la primera partición
 
@@ -682,7 +599,7 @@ El laboratorio usó años únicos para distinguir el efecto del pivote de los ca
 | Ordenados, pivote final | 49.995.000 | 193,910 ms | Correcto |
 | Ordenados, mediana de tres | 125.439 | 1,311 ms | Correcto |
 
-En los datos ordenados con pivote final, cada partición deja el pivote en un extremo y solo reduce el problema en un elemento. El total es `9.999 + 9.998 + ... + 1 = 49.995.000` comparaciones, que crece como **O(n²)**. La mediana de tres elige un pivote cercano al centro en esta entrada y reduce el conteo a una cantidad del orden de **n log n**. No garantiza eliminar todo posible peor caso: Quick Sort todavía puede llegar a O(n²) con otras distribuciones.
+En la lista ordenada, el pivote final quedó en un extremo cada vez. La siguiente partición solo tenía un elemento menos, hasta sumar `9.999 + 9.998 + ... + 1 = 49.995.000` comparaciones: eso es **O(n²)**. La mediana de tres eligió un pivote más central para esta entrada y bajó el conteo a 125.439. Ayudó mucho en esta prueba, aunque no garantiza evitar O(n²) para cualquier distribución.
 
 Los tiempos son una sola ejecución en este equipo y pueden cambiar entre ejecuciones; el número de comparaciones hace más clara la diferencia algorítmica.
 
@@ -698,7 +615,7 @@ Se ordenaron estos registros por año: Libro A (2000), Libro B (2000) y Libro C 
 | Quick Sort, pivote final | O(n log n) | O(n log n) | O(n²) | Partición en el arreglo; pila O(log n) | No |
 | Quick Sort, mediana de tres | O(n log n) | O(n log n) | O(n²) | Partición en el arreglo; pila O(log n) | No |
 
-Los dos Quick Sort hacen la partición en el arreglo de trabajo, sin crear arreglos auxiliares para cada mitad. La implementación recurre sobre la partición menor, así que su pila se mantiene en O(log n), incluso cuando el tiempo de ejecución cae en el peor caso. Merge Sort requiere memoria adicional lineal, pero mantiene O(n log n) incluso en el peor caso y es estable. Quick Sort suele ser rápido y ahorra memoria de mezcla; la calidad de sus particiones depende de la elección del pivote.
+En estas versiones, Quick Sort particiona la copia en el lugar y no crea arreglos para cada mitad. Al recursar sobre la partición pequeña, la pila queda en O(log n), incluso si el tiempo de ordenar llega al peor caso. Merge Sort necesita O(n) memoria adicional, pero mantiene O(n log n) y es estable. La diferencia que más me quedó clara es que en Quick Sort importa mucho dónde cae el pivote.
 
 ## MiniReto 11: Top-K y autocompletar
 
@@ -706,7 +623,7 @@ Los dos Quick Sort hacen la partición en el arreglo de trabajo, sin crear arreg
 
 ### Libros más prestados
 
-`topPrestados(libros, k)` ordena una copia completa con Merge Sort por préstamos descendentes y toma los primeros `k`. `topPrestadosSeleccion(libros, k)` hace una copia y busca el máximo restante en cada una de las primeras `k` posiciones. Ambas devuelven los libros de mayor a menor número de préstamos; los empates se resuelven por identificador.
+Para el ranking hice dos funciones. `topPrestados(libros, k)` ordena una copia completa con Merge Sort y devuelve los primeros `k`. `topPrestadosSeleccion(libros, k)` busca el máximo restante en cada pasada y no ordena el resto. Si hay empate en préstamos, uso el identificador para mantener un resultado consistente.
 
 **Medición con 10.000 libros** (comparaciones y tiempo de una ejecución):
 
@@ -717,11 +634,11 @@ Los dos Quick Sort hacen la partición en el arreglo de trabajo, sin crear arreg
 | Merge Sort completo | 5.000 | 120.479 | 4,102 ms |
 | Selección parcial | 5.000 | 37.497.500 | 152,725 ms |
 
-Merge Sort completo cuesta **O(n log n)** independientemente de `k`. La selección parcial cuesta **O(k·n)** en el caso general (más exactamente, examina el resto del arreglo en cada pasada). Para `k = 10` la selección fue más rápida en esta muestra porque evitó ordenar los elementos que no necesitábamos; para `k = 5.000`, ordenar una vez fue mucho más conveniente. Los tiempos dependen del equipo y de la ejecución.
+Merge Sort cuesta **O(n log n)** aunque cambie `k`; la selección parcial puede llegar a **O(k·n)**. En mis resultados, seleccionar fue más rápido para `k = 10`, pero para `k = 5.000` terminó haciendo muchas más comparaciones. Me quedo con la selección para un Top pequeño y con ordenar todo cuando necesito una parte grande del catálogo. Los milisegundos pueden variar en otra máquina.
 
 ### Autocompletar
 
-`ordenarLibrosPorTitulo` ordena una copia con Merge Sort comparando los títulos en minúsculas y sin tildes. `primeraPosicionPrefijo` hace una búsqueda binaria de límite inferior: encuentra la primera posición cuyo título normalizado es mayor o igual al prefijo. `autocompletar` recorre desde allí, usa `startsWith` y se detiene al encontrar un título que ya no coincide o al llegar a `max`.
+Primero ordeno una copia por título con Merge Sort, ignorando mayúsculas y tildes. `primeraPosicionPrefijo` busca con binaria dónde podría empezar el prefijo. Desde ahí, `autocompletar` revisa títulos con `startsWith` y para cuando dejan de coincidir o alcanza `max`.
 
 | Caso probado | Prefijo | Resultado |
 |---|---|---|
@@ -730,6 +647,17 @@ Merge Sort completo cuesta **O(n log n)** independientemente de `k`. La selecci�
 | Sin resultados | `zorro` | `[]` |
 | Cadena vacía, máximo 3 | `""` | Los primeros tres títulos del catálogo ordenado |
 
-La búsqueda binaria cuesta O(log n) y la salida revisa solamente las coincidencias que devuelve (hasta `max`), por lo que la operación cuesta **O(log n + k)** para `k` resultados. Una cadena vacía coincide con cualquier título; por eso se usa `max` para limitar las sugerencias.
+La parte binaria cuesta O(log n), y después solo recorro las coincidencias que devuelvo: **O(log n + k)**. Con prefijo vacío coinciden todos los títulos, así que `max` es importante para no mostrar el catálogo entero.
 
 **Pruebas ejecutadas:** `node pruebas/quickSortPrueba.js`, `node pruebas/catalogoLibrosPrueba.js` y `node pruebas/laboratorioOrdenamiento.js`. Las pruebas cubren arreglos aleatorios, ordenados e invertidos, copias, partición, estabilidad, Top-K y los cuatro casos del autocompletar.
+
+## Cierre de la semana: qué hice en los MiniRetos 9 al 12
+
+| MiniReto | Lo que hice | Lo que me quedó claro |
+|---|---|---|
+| 9. Catálogo de servicios anidado | Escribí recorridos recursivos para listar y contar servicios, medir profundidad, buscar y sumar precios. | El caso base me dice cuándo parar. También encontré que aplicar el descuento en cada nivel cambia el total; lo correcto fue sumar primero y descontar al final. |
+| 10. Quick Sort y el pivote | Hice la partición de Lomuto, la versión con pivote final y la de mediana de tres; anoté una traza y medí 10.000 elementos. | Con datos ordenados, el pivote final hizo casi 50 millones de comparaciones. La mediana de tres redujo bastante ese número, pero Quick Sort todavía puede tener peor caso O(n²). También comprobé que no mantiene el orden de elementos empatados. |
+| 11. Los más prestados y el autocompletar | Probé Top-K ordenando todo y con selección parcial. Para sugerencias, ordené por título y busqué el inicio del prefijo con binaria. | Para pedir pocos libros, la selección puede ahorrar trabajo; cuando k crece, conviene ordenar una vez. En autocompletar, la búsqueda binaria evita empezar desde el principio del catálogo. |
+| 12. Libro Abierto v1.0 | En `../libro-abierto` junté consultas, ranking, sugerencias y exhibición; además dejé un laboratorio que comprueba los resultados de los cinco algoritmos. | Pude ver las diferencias al correrlo con más datos. También dejé en el README cómo ejecutarlo y qué límites tiene cada algoritmo. |
+
+Al final, lo que más me sirvió fue comparar las implementaciones con datos de prueba y no quedarme solo con que “funcionan”. Los conteos de comparaciones hicieron visible por qué un pivote malo afecta tanto y por qué cambia la conveniencia de Top-K según el valor de `k`.
