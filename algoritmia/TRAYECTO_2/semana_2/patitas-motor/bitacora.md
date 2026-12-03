@@ -335,3 +335,84 @@ El nodo anterior a la cola pasa a ser la nueva `cola`, y su propiedad `siguiente
 | `eliminar` | `O(n)` | `O(1)` |
 
 `agregarAlFinal` es `O(1)` porque la lista conserva una referencia directa a `cola`, así que no recorre los nodos para añadir uno. En cambio, `eliminar` la cola requiere `O(n)`: la lista es simplemente enlazada y cada nodo solo conoce al siguiente. Aunque `cola` identifica el último nodo, no permite saber cuál es su anterior. Por eso se debe empezar en `cabeza` y recorrer hasta encontrar el nodo cuyo `siguiente` es `cola`; ese nodo se convierte en la nueva cola.
+
+---
+
+## MiniReto 4: Patitas v0.1 — Historiales completos
+
+**Archivos:** `src/RegistroClinico.js`, `src/reporte.js`, `README.md`
+
+Se creó la clase `RegistroClinico` usando un `Map` donde cada clave es el nombre de la mascota y su valor es una instancia de `ListaEnlazada`. Al llamar a `registrarAtencion(mascota, atencion)`, si la mascota todavía no tiene historial, se instancia una lista nueva y se agrega la atención al final en `O(1)`.
+
+En `src/reporte.js` se cargaron las 8 atenciones de Lola, Toby y Mía, obteniendo:
+- **Lola (gata):** 3 atenciones, total `$275.000`, última vacunación `02/02 (Dra. Ríos)`.
+- **Toby (perro):** 3 atenciones, total `$265.000`, última vacunación `05/04 (Dra. Ríos)`.
+- **Mía (gata):** 2 atenciones, total `$280.000`, última vacunación `sin registro`.
+
+### Tabla comparativa: `ListaEnlazada` vs. Arreglo
+
+| Operación | `ListaEnlazada` | Arreglo | Explicación |
+|---|---:|---:|---|
+| Agregar al final | `O(1)` | `O(1)` amortizado | La lista tiene puntero directo a `cola`; el arreglo inserta al final sin desplazar elementos. |
+| Agregar al inicio | `O(1)` | `O(n)` | La lista solo actualiza `nuevo.siguiente` y `cabeza`; el arreglo debe mover todos los elementos una posición. |
+| Acceder a la atención `k` | `O(n)` | `O(1)` | La lista debe recorrer nodo por nodo desde `cabeza`; el arreglo calcula la posición directa en memoria con el índice. |
+| Buscar | `O(n)` | `O(n)` | En ambas estructuras sin ordenar toca revisar elemento por elemento hasta hallar coincidencia. |
+| Eliminar la primera | `O(1)` | `O(n)` | En la lista solo se mueve `cabeza = cabeza.siguiente`; en el arreglo (`shift`) se corren todos los demás elementos. |
+
+
+
+## Día 2 - Semana 2: Sesión 9 - Recursión y pensamiento recursivo
+
+### MiniReto 9: Catálogo de servicios anidado
+
+El objetivo es recorrer el catálogo de servicios de Patitas mediante funciones recursivas.
+
+El catálogo tiene categorías que contienen servicios y subcategorías. Cada subcategoría puede contener más subcategorías, por lo que no sabemos de antemano cuántos niveles existen.
+
+### 1. Función contarServicios()
+
+- **Caso base:** Si una categoría no tiene subcategorías, se cuentan únicamente sus servicios.
+- **Reducción:** Recorrer cada subcategoría llamando nuevamente a contarServicios().
+- **Combinación:** Sumar la cantidad de servicios de la categoría actual con la cantidad de servicios encontrados en sus subcategorías.
+
+### 2. Función listarServicios()
+
+- **Caso base:** Si una categoría no tiene servicios ni subcategorías, no hay elementos adicionales que listar.
+- **Reducción:** Recorrer las subcategorías llamando nuevamente a listarServicios().
+- **Combinación:** Reunir los servicios de la categoría actual y los resultados de sus subcategorías, conservando su jerarquía.
+
+### 3. Función calcularProfundidad()
+
+- **Caso base:** Si una categoría no tiene subcategorías, su profundidad es 1.
+- **Reducción:** Calcular recursivamente la profundidad de cada subcategoría.
+- **Combinación:** Tomar la mayor profundidad encontrada entre las subcategorías y sumarle 1 para incluir la categoría actual.
+
+
+
+### Traza de pila: contarServicios("Cirugías")
+
+1. Se llama contarServicios("Cirugías").
+   - Servicios propios: 0.
+   - Subcategorías: Esterilización y Limpieza dental.
+
+2. Se llama contarServicios("Esterilización").
+   - Servicios propios: 2 (Gata y Perra).
+   - No tiene subcategorías.
+   - Devuelve 2.
+
+3. Se regresa a Cirugías.
+   - Acumulado: 0 + 2 = 2.
+
+4. Se llama contarServicios("Limpieza dental").
+   - Servicios propios: 1 (Con anestesia).
+   - No tiene subcategorías.
+   - Devuelve 1.
+
+5. Se regresa a Cirugías.
+   - Acumulado: 2 + 1 = 3.
+
+Resultado final: 3 servicios.
+
+La función procesa las subcategorías recursivamente y suma sus resultados al total de la categoría actual.
+
+
