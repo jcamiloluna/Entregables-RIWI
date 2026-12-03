@@ -98,9 +98,71 @@ function profundidad(categoria) {
     return mayorProfundidad + 1;
 }
 
+
+function buscarServicio(categoria, nombre) {
+    for (const servicio of categoria.servicios) {
+        if (servicio.nombre === nombre) {
+            return servicio;
+        }
+    }
+    for (const subcategoria of categoria.subcategorias) {
+        const encontrado = buscarServicio(subcategoria, nombre);
+        if (encontrado !== null) {
+            return encontrado;
+        }
+    }
+    return null;
+}
+
+function rutaDeServicio(categoria, nombre) {
+    for (const servicio of categoria.servicios) {
+        if (servicio.nombre === nombre) {
+            return [categoria.nombre, nombre];
+        }
+    }
+    for (const subcategoria of categoria.subcategorias) {
+        const rutaEncontrada = rutaDeServicio(subcategoria, nombre);
+        if (rutaEncontrada !== null) {
+            return [categoria.nombre, ...rutaEncontrada];
+        }
+    }
+    return null;
+}
+
+function sumarPrecios(categoria) {
+    let total = 0;
+    for (const servicio of categoria.servicios) {
+        total += servicio.precio;
+    }
+    for (const subcategoria of categoria.subcategorias) {
+        total += sumarPrecios(subcategoria);
+    }
+    return total;
+}
+
+function serviciosEnRango(categoria, min, max) {
+    let encontrados = [];
+    for (const servicio of categoria.servicios) {
+        if (servicio.precio >= min && servicio.precio <= max) {
+            encontrados.push(servicio);
+        }
+    }
+    for (const subcategoria of categoria.subcategorias) {
+        const resultados = serviciosEnRango(subcategoria, min, max);
+        encontrados = encontrados.concat(resultados);
+    }
+    return encontrados;
+}
+
+
+
 module.exports = {
     catalogo,
     contarServicios,
     listarCatalogo,
-    profundidad
+    profundidad,
+    buscarServicio,
+    rutaDeServicio,
+    sumarPrecios,
+    serviciosEnRango
 };

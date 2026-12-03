@@ -416,3 +416,44 @@ Resultado final: 3 servicios.
 La función procesa las subcategorías recursivamente y suma sus resultados al total de la categoría actual.
 
 
+### Error común: aplicar el descuento en cada llamada recursiva
+
+Uno de los errores que se pueden cometer al implementar `precioPaquete()` es aplicar el descuento del 10 % dentro de cada llamada recursiva.
+
+Esto provoca que cada subcategoría aplique su propio descuento y que la categoría principal vuelva a descontar el 10 % sobre el resultado acumulado.
+
+**Ejemplo con la categoría Cirugías:**
+
+- Esterilización:
+  - Gata: $280.000
+  - Perra: $350.000
+  - Subtotal: $630.000
+  - Con descuento: $567.000
+
+- Limpieza dental:
+  - Con anestesia: $150.000
+  - Con descuento: $135.000
+
+Después, Cirugías suma los resultados y vuelve a aplicar el descuento:
+
+$567.000 + $135.000 = $702.000
+
+$702.000 - 10 % = $631.800
+
+**Resultado incorrecto: $631.800**
+
+El resultado correcto debería ser:
+
+$630.000 + $150.000 = $780.000
+
+$780.000 - 10 % = $702.000
+
+**Resultado correcto: $702.000**
+
+**¿Por qué ocurre el error?**
+
+Porque el descuento se aplica varias veces durante el recorrido recursivo. Esto reduce el precio más de lo debido.
+
+**Solución:** separar las responsabilidades. Primero, una función auxiliar (`sumarPrecios`) recorre todas las categorías y suma los precios. Después, `precioPaquete` recibe ese subtotal y aplica el descuento una sola vez, al finalizar el recorrido.
+
+
